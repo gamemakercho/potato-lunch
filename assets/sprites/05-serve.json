@@ -1,0 +1,262 @@
+{
+  "id": "05-serve",
+  "title": "첫 식판에 배식",
+  "image": "05-serve.png",
+  "cellSize": 32,
+  "size": {
+    "w": 384,
+    "h": 160
+  },
+  "frames": {
+    "tray_awaiting": {
+      "x": 0,
+      "y": 0,
+      "w": 96,
+      "h": 64,
+      "origin": {
+        "x": 48,
+        "y": 32
+      },
+      "points": {
+        "serving_target": {
+          "x": 69,
+          "y": 31
+        }
+      }
+    },
+    "tray_filled": {
+      "x": 96,
+      "y": 0,
+      "w": 96,
+      "h": 64,
+      "origin": {
+        "x": 48,
+        "y": 32
+      },
+      "points": {
+        "serving_target": {
+          "x": 69,
+          "y": 31
+        }
+      }
+    },
+    "ladle_empty": {
+      "x": 192,
+      "y": 0,
+      "w": 64,
+      "h": 32,
+      "origin": {
+        "x": 32,
+        "y": 16
+      },
+      "points": {
+        "drop": {
+          "x": 49,
+          "y": 22
+        },
+        "grip": {
+          "x": 7,
+          "y": 10
+        }
+      }
+    },
+    "ladle_loaded": {
+      "x": 256,
+      "y": 0,
+      "w": 64,
+      "h": 32,
+      "origin": {
+        "x": 32,
+        "y": 16
+      },
+      "points": {
+        "drop": {
+          "x": 49,
+          "y": 22
+        },
+        "grip": {
+          "x": 7,
+          "y": 10
+        }
+      }
+    },
+    "cook_0": {
+      "x": 320,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "origin": {
+        "x": 32,
+        "y": 32
+      }
+    },
+    "cook_1": {
+      "x": 0,
+      "y": 64,
+      "w": 64,
+      "h": 64,
+      "origin": {
+        "x": 32,
+        "y": 32
+      }
+    },
+    "serving_student_0": {
+      "x": 64,
+      "y": 64,
+      "w": 64,
+      "h": 64,
+      "origin": {
+        "x": 32,
+        "y": 32
+      },
+      "points": {
+        "hands": {
+          "x": 44,
+          "y": 33
+        },
+        "feet": {
+          "x": 29,
+          "y": 60
+        }
+      }
+    },
+    "serving_student_1": {
+      "x": 128,
+      "y": 64,
+      "w": 64,
+      "h": 64,
+      "origin": {
+        "x": 32,
+        "y": 32
+      },
+      "points": {
+        "hands": {
+          "x": 44,
+          "y": 33
+        },
+        "feet": {
+          "x": 29,
+          "y": 60
+        }
+      }
+    },
+    "serving_student_2": {
+      "x": 192,
+      "y": 64,
+      "w": 64,
+      "h": 64,
+      "origin": {
+        "x": 32,
+        "y": 32
+      },
+      "points": {
+        "hands": {
+          "x": 44,
+          "y": 33
+        },
+        "feet": {
+          "x": 29,
+          "y": 60
+        }
+      }
+    },
+    "serving_target": {
+      "x": 256,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "drop_indicator": {
+      "x": 288,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "scoop_shadow": {
+      "x": 320,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "spiral_pose": {
+      "x": 352,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "serving_puff_0": {
+      "x": 0,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "serving_puff_1": {
+      "x": 32,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "serving_puff_2": {
+      "x": 64,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    }
+  },
+  "animations": {
+    "walk": {
+      "frames": [
+        "serving_student_0",
+        "serving_student_1",
+        "serving_student_2"
+      ],
+      "frameMs": 145,
+      "loop": true
+    },
+    "cook_swing": {
+      "frames": [
+        "cook_0",
+        "cook_1"
+      ],
+      "frameMs": 115,
+      "loop": false
+    },
+    "landing": {
+      "frames": [
+        "serving_puff_0",
+        "serving_puff_1",
+        "serving_puff_2"
+      ],
+      "frameMs": 70,
+      "loop": false
+    }
+  }
+}

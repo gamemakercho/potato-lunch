@@ -1,0 +1,147 @@
+{
+  "id": "04-sort",
+  "title": "식재료 소트",
+  "image": "04-sort.png",
+  "cellSize": 32,
+  "size": {
+    "w": 384,
+    "h": 128
+  },
+  "frames": {
+    "sort_box_open": {
+      "x": 0,
+      "y": 0,
+      "w": 96,
+      "h": 64,
+      "origin": {
+        "x": 48,
+        "y": 32
+      },
+      "points": {
+        "slot_0": {
+          "x": 18,
+          "y": 33
+        },
+        "slot_1": {
+          "x": 48,
+          "y": 33
+        },
+        "slot_2": {
+          "x": 78,
+          "y": 33
+        }
+      }
+    },
+    "sort_box_closed": {
+      "x": 96,
+      "y": 0,
+      "w": 96,
+      "h": 64,
+      "origin": {
+        "x": 48,
+        "y": 32
+      }
+    },
+    "sort_slot_target": {
+      "x": 192,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "sort_complete": {
+      "x": 224,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "ingredient_potato": {
+      "x": 256,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "ingredient_hero": {
+      "x": 288,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "ingredient_carrot": {
+      "x": 320,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "ingredient_onion": {
+      "x": 352,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "workbench_tile": {
+      "x": 0,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "loading_floor_tile": {
+      "x": 32,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "loading_truck": {
+      "x": 64,
+      "y": 64,
+      "w": 64,
+      "h": 64,
+      "origin": {
+        "x": 32,
+        "y": 32
+      }
+    },
+    "loading_door": {
+      "x": 128,
+      "y": 64,
+      "w": 64,
+      "h": 64,
+      "origin": {
+        "x": 32,
+        "y": 32
+      }
+    }
+  },
+  "animations": {}
+}

@@ -1,0 +1,99 @@
+{
+  "cards": [
+    {
+      "id": "potatoEyes",
+      "after": "crane",
+      "before": "roads",
+      "title": "감자에도 진짜 눈이 있어!",
+      "text": ["감자는 땅속 줄기가 굵어진 덩이줄기야.", "표면의 작은 홈을 ‘눈’이라 불러. 그곳에서 싹이 돋아."],
+      "art": [{"sheet":"00-common","frame":"sprout"},{"sheet":"01-crane","frame":"hero_idle"}],
+      "nextLabel": "배달길 잇기",
+      "sources": ["botany"]
+    },
+    {
+      "id": "coldTruck",
+      "after": "roads",
+      "before": "truck",
+      "title": "달리는 냉장고",
+      "text": ["냉장 보관이 필요한 급식 재료는 나르는 동안에도 차갑게 유지해.", "학교에 도착하면 냉장 식재료의 온도도 확인해."],
+      "art": [{"sheet":"00-common","frame":"thermometer"},{"sheet":"02-roads","frame":"map_truck"}],
+      "nextLabel": "트럭 출발!",
+      "sources": ["delivery", "schoolManual"]
+    },
+    {
+      "id": "ingredientCheck",
+      "after": "truck",
+      "before": "sort",
+      "title": "상자를 열면 뭐부터 볼까?",
+      "text": ["주문한 재료와 수량이 맞는지, 재료가 신선한지 확인해.", "이렇게 납품된 재료를 확인하는 일을 ‘검수’라고 해."],
+      "art": [{"sheet":"00-common","frame":"inspection_list"},{"sheet":"04-sort","frame":"sort_box_open"}],
+      "nextLabel": "재료 분류하기",
+      "sources": ["schoolSafety"]
+    },
+    {
+      "id": "prepBoards",
+      "after": "sort",
+      "before": "serve",
+      "title": "도마가 여러 개인 이유",
+      "text": ["급식실에서는 용도에 맞춰 칼과 도마를 나눠 써.", "생재료에 있던 미생물이 익힌 음식에 옮는 ‘교차오염’을 막기 위해서야."],
+      "art": [{"sheet":"00-common","frame":"prep_board"},{"sheet":"04-sort","frame":"ingredient_carrot"}],
+      "nextLabel": "급식실로",
+      "sources": ["schoolSafety"]
+    },
+    {
+      "id": "mealSample",
+      "after": "serve",
+      "before": "trayJump",
+      "title": "냉동고에 남겨 둔 한 끼",
+      "text": ["급식실은 매 끼니 음식 한 사람분을 ‘보존식’으로 6일 이상 얼려 둬.", "식중독이 생겼을 때 원인을 조사하는 데 쓰는 음식이야."],
+      "art": [{"sheet":"00-common","frame":"preserved_sample"},{"sheet":"00-common","frame":"stopwatch"}],
+      "nextLabel": "식판 타러 가기",
+      "sources": ["schoolSafety", "mealSample"]
+    },
+    {
+      "id": "glucose",
+      "after": "fork",
+      "before": "body",
+      "title": "감자가 근육까지 간다고?",
+      "text": ["감자 속 전분을 소화하면 포도당이 만들어져.", "소장에서 흡수된 포도당은 혈액을 타고 가. 근육세포는 이를 에너지원으로 쓸 수 있어."],
+      "art": [{"sheet":"07a-body","frame":"glucose_idle"},{"sheet":"07a-body","frame":"muscle_wait"}],
+      "nextLabel": "근육에 포도당 보내기",
+      "sources": ["digestion", "carbs"]
+    },
+    {
+      "id": "foodScraps",
+      "after": "fork",
+      "before": "waste",
+      "title": "잔반통에 우유팩이 들어가면?",
+      "text": ["식판에 담겼다가 남은 음식은 잔반통으로 가.", "우유팩은 비우고 학교 안내에 맞춰 접어서 따로 모아. 섞이면 누군가 다시 골라내야 해."],
+      "art": [{"sheet":"00-common","frame":"food_scrap_bin"},{"sheet":"00-common","frame":"milk_carton_flat"}],
+      "nextLabel": "반납대 따라가기",
+      "sources": ["foodWaste", "cartons"]
+    }
+  ],
+  "endings": {
+    "body": {
+      "title": "몸속까지 배달 완료!",
+      "text": "포도당은 우리 몸의 세포가 에너지를 만드는 데 쓰는 물질 중 하나야.",
+      "sources": ["digestion", "carbs"]
+    },
+    "waste": {
+      "title": "잔반 처리장 도착!",
+      "text": "수거한 음식물은 처리 시설에서 바이오가스를 만드는 데 쓰이기도 해.",
+      "sources": ["biogas"]
+    }
+  },
+  "sources": {
+    "botany": {"title":"Oregon State University Extension · Vegetative Plant Parts","url":"https://extension.oregonstate.edu/catalog/em-9904-vegetative-plant-parts"},
+    "delivery": {"title":"학교급식 식재료 납품 조건 · 학성중학교 2026년 공고","url":"https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01472080&bidPbancOrd=000&fileSeq=1&fileType=&prcmBsneSeCd=01#page=3"},
+    "schoolManual": {"title":"교육부 · 제5차 학교급식 위생관리 지침서","url":"https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=316&boardSeq=83851&lev=0"},
+    "schoolSafety": {"title":"학교급식법 시행규칙 별표 4 · 학교급식의 위생·안전관리기준","url":"https://law.go.kr/flDownload.do?bylClsCd=110201&flSeq=104210623"},
+    "mealSample": {"title":"경기도교육청 · 2026년 학교급식 기본방향 보존식 관리","url":"https://www.goe.go.kr/resource/goe/na/bbs_2675/2026/02/29bad70f-478d-472d-aeca-ed9a951a77a4.pdf#page=144"},
+    "foodWaste": {"title":"경기도교육청 · 2026년 학교급식 기본방향 음식물쓰레기 관리","url":"https://www.goe.go.kr/resource/goe/na/bbs_2675/2026/02/29bad70f-478d-472d-aeca-ed9a951a77a4.pdf#page=16"},
+    "foodDonation": {"title":"수원교육지원청 · 2026 학교급식 잔식 기부사업","url":"https://www.goesw.kr/goesw/na/ntt/selectNttInfo.do?bbsId=11022&mi=18852&nttSn=542439"},
+    "cartons": {"title":"한국소비자원 · 재질별 분리배출 종이팩류","url":"https://www.kca.go.kr/smartconsumer/sub.do?menukey=7740"},
+    "digestion": {"title":"NIDDK · Your Digestive System & How It Works","url":"https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works"},
+    "carbs": {"title":"Nordic Nutrition Recommendations 2023 · Carbohydrates scoping review","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10710865/"},
+    "biogas": {"title":"한국환경공단 · 유기성폐기물 바이오가스화시설","url":"https://www.keco.or.kr/group01/lay1/S296T514C519/contents.do"}
+  }
+}

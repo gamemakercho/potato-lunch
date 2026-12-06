@@ -1,0 +1,213 @@
+{
+  "id": "07a-body",
+  "title": "몸속 에너지 슈팅",
+  "image": "07a-body.png",
+  "cellSize": 32,
+  "size": {
+    "w": 384,
+    "h": 64
+  },
+  "frames": {
+    "glucose_idle": {
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "glucose_blink": {
+      "x": 32,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "glucose_send": {
+      "x": 64,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "glucose_parcel_0": {
+      "x": 96,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "glucose_parcel_1": {
+      "x": 128,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "glucose_parcel_2": {
+      "x": 160,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "red_blood_cell": {
+      "x": 192,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "muscle_wait": {
+      "x": 224,
+      "y": 0,
+      "w": 64,
+      "h": 32,
+      "origin": {
+        "x": 32,
+        "y": 16
+      },
+      "points": {
+        "receiver": {
+          "x": 10,
+          "y": 17
+        }
+      }
+    },
+    "muscle_hit": {
+      "x": 288,
+      "y": 0,
+      "w": 64,
+      "h": 32,
+      "origin": {
+        "x": 32,
+        "y": 16
+      },
+      "points": {
+        "receiver": {
+          "x": 10,
+          "y": 17
+        }
+      }
+    },
+    "muscle_complete": {
+      "x": 0,
+      "y": 32,
+      "w": 64,
+      "h": 32,
+      "origin": {
+        "x": 32,
+        "y": 16
+      }
+    },
+    "energy_gauge_0": {
+      "x": 64,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "energy_gauge_1": {
+      "x": 96,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "energy_gauge_2": {
+      "x": 128,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "energy_gauge_3": {
+      "x": 160,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "vessel_tile": {
+      "x": 192,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "outside_muscle_tile": {
+      "x": 224,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "vessel_wall_edge": {
+      "x": 256,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    }
+  },
+  "animations": {
+    "parcel": {
+      "frames": [
+        "glucose_parcel_0",
+        "glucose_parcel_1",
+        "glucose_parcel_2"
+      ],
+      "frameMs": 70,
+      "loop": true
+    },
+    "receive": {
+      "frames": [
+        "muscle_hit",
+        "muscle_complete"
+      ],
+      "frameMs": 180,
+      "loop": false
+    }
+  }
+}

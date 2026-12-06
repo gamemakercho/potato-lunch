@@ -1,0 +1,333 @@
+{
+  "id": "07b-waste",
+  "title": "잔반 굴리기",
+  "image": "07b-waste.png",
+  "cellSize": 32,
+  "size": {
+    "w": 384,
+    "h": 256
+  },
+  "frames": {
+    "scrap_small_roll_0": {
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "origin": {
+        "x": 32,
+        "y": 32
+      }
+    },
+    "scrap_small_roll_1": {
+      "x": 64,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "origin": {
+        "x": 32,
+        "y": 32
+      }
+    },
+    "scrap_small_roll_2": {
+      "x": 128,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "origin": {
+        "x": 32,
+        "y": 32
+      }
+    },
+    "scrap_small_roll_3": {
+      "x": 192,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "origin": {
+        "x": 32,
+        "y": 32
+      }
+    },
+    "scrap_mid_roll_0": {
+      "x": 256,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "origin": {
+        "x": 32,
+        "y": 32
+      }
+    },
+    "scrap_mid_roll_1": {
+      "x": 320,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "origin": {
+        "x": 32,
+        "y": 32
+      }
+    },
+    "scrap_mid_roll_2": {
+      "x": 0,
+      "y": 64,
+      "w": 64,
+      "h": 64,
+      "origin": {
+        "x": 32,
+        "y": 32
+      }
+    },
+    "scrap_mid_roll_3": {
+      "x": 64,
+      "y": 64,
+      "w": 64,
+      "h": 64,
+      "origin": {
+        "x": 32,
+        "y": 32
+      }
+    },
+    "scrap_large_roll_0": {
+      "x": 128,
+      "y": 64,
+      "w": 64,
+      "h": 64,
+      "origin": {
+        "x": 32,
+        "y": 32
+      }
+    },
+    "scrap_large_roll_1": {
+      "x": 192,
+      "y": 64,
+      "w": 64,
+      "h": 64,
+      "origin": {
+        "x": 32,
+        "y": 32
+      }
+    },
+    "scrap_large_roll_2": {
+      "x": 256,
+      "y": 64,
+      "w": 64,
+      "h": 64,
+      "origin": {
+        "x": 32,
+        "y": 32
+      }
+    },
+    "scrap_large_roll_3": {
+      "x": 320,
+      "y": 64,
+      "w": 64,
+      "h": 64,
+      "origin": {
+        "x": 32,
+        "y": 32
+      }
+    },
+    "residue_rice": {
+      "x": 0,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "residue_leaf": {
+      "x": 32,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "residue_carrot": {
+      "x": 64,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "wrapper_obstacle": {
+      "x": 96,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "carton_obstacle": {
+      "x": 128,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "conveyor_0": {
+      "x": 160,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "conveyor_1": {
+      "x": 192,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "conveyor_2": {
+      "x": 224,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "plate_up": {
+      "x": 256,
+      "y": 128,
+      "w": 64,
+      "h": 32,
+      "origin": {
+        "x": 32,
+        "y": 16
+      }
+    },
+    "plate_down": {
+      "x": 320,
+      "y": 128,
+      "w": 64,
+      "h": 32,
+      "origin": {
+        "x": 32,
+        "y": 16
+      }
+    },
+    "gate_closed": {
+      "x": 0,
+      "y": 160,
+      "w": 64,
+      "h": 96,
+      "origin": {
+        "x": 32,
+        "y": 48
+      }
+    },
+    "gate_open": {
+      "x": 64,
+      "y": 160,
+      "w": 64,
+      "h": 96,
+      "origin": {
+        "x": 32,
+        "y": 48
+      }
+    },
+    "digester_tank": {
+      "x": 128,
+      "y": 160,
+      "w": 64,
+      "h": 96,
+      "origin": {
+        "x": 32,
+        "y": 48
+      }
+    },
+    "packing_bin": {
+      "x": 192,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "clear_signal": {
+      "x": 224,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "factory_wall_tile": {
+      "x": 256,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    }
+  },
+  "animations": {
+    "roll_small": {
+      "frames": [
+        "scrap_small_roll_0",
+        "scrap_small_roll_1",
+        "scrap_small_roll_2",
+        "scrap_small_roll_3"
+      ],
+      "frameMs": 100,
+      "loop": true
+    },
+    "roll_mid": {
+      "frames": [
+        "scrap_mid_roll_0",
+        "scrap_mid_roll_1",
+        "scrap_mid_roll_2",
+        "scrap_mid_roll_3"
+      ],
+      "frameMs": 80,
+      "loop": true
+    },
+    "roll_large": {
+      "frames": [
+        "scrap_large_roll_0",
+        "scrap_large_roll_1",
+        "scrap_large_roll_2",
+        "scrap_large_roll_3"
+      ],
+      "frameMs": 65,
+      "loop": true
+    },
+    "conveyor": {
+      "frames": [
+        "conveyor_0",
+        "conveyor_1",
+        "conveyor_2"
+      ],
+      "frameMs": 110,
+      "loop": true
+    }
+  }
+}

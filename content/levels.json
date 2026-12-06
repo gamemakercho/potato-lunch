@@ -1,0 +1,98 @@
+{
+  "title": "감자, 급식 갑니다!",
+  "courseId": "mihyang-01",
+  "commonOrder": ["crane", "roads", "truck", "sort", "serve", "trayJump"],
+  "routes": ["body", "waste"],
+  "stages": {
+    "crane": {
+      "title": "감자 크레인",
+      "art": "01-crane",
+      "cropCount": 7,
+      "heroIndex": 4,
+      "railStartX": 56,
+      "railEndX": 554,
+      "cropXs": [96, 162, 228, 294, 360, 426, 492],
+      "holdSpeed": 220,
+      "grabTolerance": 19,
+      "instruction": "누르면 오른쪽, 떼면 아래로"
+    },
+    "roads": {
+      "title": "배달길 잇기",
+      "art": "02-roads",
+      "rows": 4,
+      "cols": 5,
+      "start": {"row": 1, "col": 0, "side": "W"},
+      "goal": {"row": 2, "col": 4, "side": "E"},
+      "bits": {"N": 1, "E": 2, "S": 4, "W": 8},
+      "baseMasks": {"I": 10, "C": 3, "T": 11},
+      "types": [["T", "C", "I", "T", "C"], ["I", "C", "T", "C", "I"], ["C", "I", "C", "T", "I"], ["T", "C", "I", "C", "T"]],
+      "initialTurns": [[0, 0, 1, 0, 0], [0, 2, 2, 3, 1], [0, 1, 2, 0, 0], [0, 1, 1, 1, 0]],
+      "shortestTurnsForQA": 7,
+      "answerForQA": [[1, 1, 1], [0, 1, 1], [0, 2, 1], [0, 3, 2], [2, 2, 2]],
+      "instruction": "길 조각을 눌러 학교까지 연결해"
+    },
+    "truck": {
+      "title": "트럭 드리프트",
+      "art": "03-truck",
+      "courseLength": 900,
+      "normalSpeed": 60,
+      "recoverySeconds": 0.65,
+      "curves": [[0, 0], [125, 0.16], [270, -0.22], [420, 0.20], [590, -0.18], [735, 0.13], [900, 0]],
+      "instruction": "누르면 오른쪽, 떼면 왼쪽"
+    },
+    "sort": {
+      "title": "식재료 소트",
+      "art": "04-sort",
+      "boxCapacity": 3,
+      "boxes": [["potato", "carrot", "carrot"], ["potato", "onion", "onion"], ["carrot", "onion", "hero_potato"], [null, null, null]],
+      "answerForQA": [[[0, 0], [3, 0]], [[1, 0], [3, 1]], [[2, 2], [3, 2]], [[2, 0], [0, 0]], [[2, 1], [1, 0]]],
+      "instruction": "같은 재료 세 개를 한 상자에 모아"
+    },
+    "serve": {
+      "title": "식판에 착",
+      "art": "05-serve",
+      "targetXs": [212, 447],
+      "passSeconds": 2.25,
+      "targetTolerance": 28,
+      "instruction": "빈 반찬 칸에 주걱 그림자가 닿으면 떼기"
+    },
+    "trayJump": {
+      "title": "식판 점프",
+      "art": "06-tray-jump",
+      "baseSpeed": 55,
+      "firstX": 88,
+      "surfaceY": [267, 247, 215],
+      "gaps": [112, 152],
+      "gapSwing": [8, 12],
+      "halfSurfaceWidth": 39,
+      "forwardSpeed": 280,
+      "gravity": 1250,
+      "verticalSpeed": [290, 460],
+      "maxHoldSeconds": 0.65,
+      "instruction": "누르면 몸을 모으고, 떼면 다음 식판으로"
+    },
+    "body": {
+      "title": "몸속 에너지",
+      "art": "07a-body",
+      "targetOrder": [1, 0, 2],
+      "laneYs": [99, 180, 259],
+      "hitTolerance": 22,
+      "flightSeconds": 0.33,
+      "instruction": "위아래로 맞추고 손을 떼어 포도당 보내기"
+    },
+    "waste": {
+      "title": "잔반 굴리기",
+      "art": "07b-waste",
+      "requiredScraps": 3,
+      "scrapXs": [150, 290, 450, 550],
+      "checkpointX": 110,
+      "rampStartX": 580,
+      "launchWindow": [715, 755],
+      "minimumLaunchSpeed": 220,
+      "wrapperRange": [780, 840],
+      "switchX": 1090,
+      "gateX": 1200,
+      "instruction": "눌러 내리막을 달리고, 경사 끝에서 손을 떼어 점프"
+    }
+  }
+}

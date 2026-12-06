@@ -1,0 +1,298 @@
+{
+  "id": "01-crane",
+  "title": "감자 크레인",
+  "image": "01-crane.png",
+  "cellSize": 32,
+  "size": {
+    "w": 384,
+    "h": 128
+  },
+  "frames": {
+    "claw_open": {
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      },
+      "points": {
+        "grab": {
+          "x": 16,
+          "y": 27
+        },
+        "cable": {
+          "x": 16,
+          "y": 3
+        }
+      }
+    },
+    "claw_closed": {
+      "x": 32,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      },
+      "points": {
+        "grab": {
+          "x": 16,
+          "y": 27
+        },
+        "cable": {
+          "x": 16,
+          "y": 3
+        }
+      }
+    },
+    "carriage": {
+      "x": 64,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "rail_tile": {
+      "x": 96,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "cable_tile": {
+      "x": 128,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "hero_idle": {
+      "x": 160,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "hero_blink": {
+      "x": 192,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "hero_smile": {
+      "x": 224,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "plain_potato_0": {
+      "x": 256,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "plain_potato_1": {
+      "x": 288,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "plain_potato_2": {
+      "x": 320,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "hero_spin_0": {
+      "x": 352,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "hero_spin_1": {
+      "x": 0,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "hero_spin_2": {
+      "x": 32,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "hero_spin_3": {
+      "x": 64,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "crate_open": {
+      "x": 96,
+      "y": 32,
+      "w": 64,
+      "h": 32,
+      "origin": {
+        "x": 32,
+        "y": 16
+      },
+      "points": {
+        "landing": {
+          "x": 32,
+          "y": 14
+        }
+      }
+    },
+    "soil_tile": {
+      "x": 160,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "grass_tile": {
+      "x": 192,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "farm_shed": {
+      "x": 224,
+      "y": 32,
+      "w": 64,
+      "h": 64,
+      "origin": {
+        "x": 32,
+        "y": 32
+      }
+    },
+    "guide_arrow": {
+      "x": 288,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "dirt_puff_0": {
+      "x": 320,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "dirt_puff_1": {
+      "x": 352,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "dirt_puff_2": {
+      "x": 0,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "origin": {
+        "x": 16,
+        "y": 16
+      }
+    }
+  },
+  "animations": {
+    "hero_blink": {
+      "frames": [
+        "hero_idle",
+        "hero_blink",
+        "hero_idle"
+      ],
+      "frameMs": 140,
+      "loop": false
+    },
+    "hero_spin": {
+      "frames": [
+        "hero_spin_0",
+        "hero_spin_1",
+        "hero_spin_2",
+        "hero_spin_3"
+      ],
+      "frameMs": 95,
+      "loop": true
+    },
+    "dirt_puff": {
+      "frames": [
+        "dirt_puff_0",
+        "dirt_puff_1",
+        "dirt_puff_2"
+      ],
+      "frameMs": 85,
+      "loop": false
+    }
+  }
+}

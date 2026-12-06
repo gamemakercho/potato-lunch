@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#301c35">
+  <meta name="description" content="미향중 급식실로 달려가는 감자 한 알의 모바일 아케이드 게임.">
+  <title>감자, 급식 갑니다!</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./js/game.js"></script>
+</head>
+<body>
+  <main id="app" data-state="title">
+    <header class="topbar">
+      <div class="brand">
+        <canvas id="brand-icon" width="32" height="32" aria-hidden="true"></canvas>
+        <span>감자, 급식 갑니다!</span>
+      </div>
+      <div id="hud" class="hud" hidden>
+        <div id="progress" class="progress" aria-label="진행 상황"></div>
+        <time id="clock" aria-label="플레이 기록">00:00.00</time>
+        <button id="pause" class="pause-button" type="button" aria-label="일시정지">Ⅱ</button>
+      </div>
+    </header>
+    <section id="workspace" class="workspace" aria-label="게임">
+      <header id="stage-heading" class="stage-heading" hidden>
+        <h2 id="stage-title"></h2>
+        <p id="stage-instruction"></p>
+      </header>
+      <div id="stage-visual" class="stage-visual">
+        <canvas id="game-canvas" width="640" height="360" aria-hidden="true"></canvas>
+        <div id="board-overlay" class="board-overlay" inert></div>
+        <div id="visual-message" class="visual-message" hidden></div>
+      </div>
+      <div id="panel" class="panel" aria-busy="true">
+        <section id="title-screen" class="screen title-screen">
+          <h1>감자,<br><strong>급식 갑니다!</strong></h1>
+          <p>밭에서 미향중 식판까지.<br>감자 한 알과 급식길을 달려요.</p>
+          <button id="start" class="button primary" type="button" disabled>불러오는 중</button>
+          <p id="load-error" role="alert" hidden></p>
+        </section>
+        <section id="controls" class="screen controls" hidden>
+          <p id="status" class="status" aria-live="polite"></p>
+          <button id="action" class="button action-button" type="button" aria-describedby="action-hint">
+            <span class="action-icon" aria-hidden="true"></span>
+            <span id="action-label"></span>
+            <span id="action-meter" hidden aria-hidden="true"></span>
+          </button>
+          <p id="action-hint" class="action-hint"></p>
+        </section>
+        <section id="education-screen" class="screen education-screen" hidden>
+          <h2 id="education-title" tabindex="-1"></h2>
+          <div id="education-copy" class="education-copy"></div>
+          <button id="education-next" class="button primary" type="button"></button>
+        </section>
+        <section id="story-screen" class="screen story-screen" hidden>
+          <p id="story-caption" aria-live="polite"></p>
+        </section>
+        <section id="choice-screen" class="screen choice-screen" hidden>
+          <h2>감자의 다음 길</h2>
+          <div class="choices">
+            <button id="choose-body" class="button choice-button" type="button"><canvas width="32" height="32" aria-hidden="true"></canvas><span>한 입 따라가기</span></button>
+            <button id="choose-waste" class="button choice-button" type="button"><canvas width="32" height="32" aria-hidden="true"></canvas><span>남은 조각 따라가기</span></button>
+          </div>
+        </section>
+        <section id="pause-screen" class="screen pause-screen" hidden>
+          <h2>잠깐 멈췄어요</h2>
+          <button id="resume" class="button primary" type="button">계속</button>
+        </section>
+        <section id="results-screen" class="screen results-screen" hidden>
+          <h2 id="ending-title"></h2>
+          <p id="ending-copy"></p>
+          <dl class="scores">
+            <div><dt>공통 기록</dt><dd id="common-score"></dd></div>
+            <div><dt>엔딩 구간 기록</dt><dd id="route-score"></dd></div>
+            <div class="total"><dt>전체 기록</dt><dd id="total-score"></dd></div>
+            <div><dt>이 엔딩 최고 기록</dt><dd id="best-score"></dd></div>
+          </dl>
+          <button id="restart" class="button primary" type="button">처음부터 다시</button>
+          <details id="learning">
+            <summary>배운 내용</summary>
+            <div id="learning-copy"></div>
+          </details>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,148 @@
+{
+  "cellSize": 32,
+  "colorPalette": {
+    "ink": "#301c35",
+    "deep": "#472e43",
+    "gold": "#f2b552",
+    "sun": "#ffe5a0",
+    "toast": "#b87939",
+    "ochre": "#d99442",
+    "lemon": "#ffdb62",
+    "milk": "#fff1d2",
+    "glass": "#a6dccc",
+    "green": "#689f52",
+    "grass": "#86b555",
+    "pine": "#376852",
+    "leaf": "#b7d463",
+    "cool": "#5b8c90",
+    "teal": "#4b8b87",
+    "mint": "#9bdbac",
+    "slate": "#606077",
+    "asphalt": "#514b61",
+    "metal": "#9294a6",
+    "lightMetal": "#d4d9dc",
+    "earth": "#a25d42",
+    "soil": "#75463c",
+    "dirt": "#bf7950",
+    "wood": "#d6a266",
+    "card": "#f5d6a1",
+    "woodEdge": "#a56b46",
+    "violet": "#7b4e8d",
+    "pink": "#c3659b",
+    "palePink": "#f797bd",
+    "plum": "#94365b",
+    "blood": "#9d2d4e",
+    "red": "#db565c",
+    "carrot": "#ea793d",
+    "blush": "#f2a185",
+    "skin": "#f6c7a3",
+    "navy": "#4f557b",
+    "dusk": "#6c6783",
+    "white": "#fbfaf3",
+    "turquoise": "#2d7778",
+    "cyan": "#8dcddd",
+    "brick": "#be7273",
+    "shadow": "#4d455d"
+  },
+  "sheets": [
+    {
+      "id": "00-common",
+      "title": "공용 UI·교육·조리",
+      "sheet": "00-common.png",
+      "atlas": "00-common.json",
+      "frames": 21,
+      "size": {
+        "w": 384,
+        "h": 128
+      }
+    },
+    {
+      "id": "01-crane",
+      "title": "감자 크레인",
+      "sheet": "01-crane.png",
+      "atlas": "01-crane.json",
+      "frames": 23,
+      "size": {
+        "w": 384,
+        "h": 128
+      }
+    },
+    {
+      "id": "02-roads",
+      "title": "배달길 잇기",
+      "sheet": "02-roads.png",
+      "atlas": "02-roads.json",
+      "frames": 19,
+      "size": {
+        "w": 384,
+        "h": 96
+      }
+    },
+    {
+      "id": "03-truck",
+      "title": "트럭 드리프트",
+      "sheet": "03-truck.png",
+      "atlas": "03-truck.json",
+      "frames": 15,
+      "size": {
+        "w": 384,
+        "h": 128
+      }
+    },
+    {
+      "id": "04-sort",
+      "title": "식재료 소트",
+      "sheet": "04-sort.png",
+      "atlas": "04-sort.json",
+      "frames": 12,
+      "size": {
+        "w": 384,
+        "h": 128
+      }
+    },
+    {
+      "id": "05-serve",
+      "title": "첫 식판에 배식",
+      "sheet": "05-serve.png",
+      "atlas": "05-serve.json",
+      "frames": 16,
+      "size": {
+        "w": 384,
+        "h": 160
+      }
+    },
+    {
+      "id": "06-tray-jump",
+      "title": "회오리 감자 식판 점프",
+      "sheet": "06-tray-jump.png",
+      "atlas": "06-tray-jump.json",
+      "frames": 21,
+      "size": {
+        "w": 384,
+        "h": 192
+      }
+    },
+    {
+      "id": "07a-body",
+      "title": "몸속 에너지 슈팅",
+      "sheet": "07a-body.png",
+      "atlas": "07a-body.json",
+      "frames": 17,
+      "size": {
+        "w": 384,
+        "h": 64
+      }
+    },
+    {
+      "id": "07b-waste",
+      "title": "잔반 굴리기",
+      "sheet": "07b-waste.png",
+      "atlas": "07b-waste.json",
+      "frames": 28,
+      "size": {
+        "w": 384,
+        "h": 256
+      }
+    }
+  ]
+}
