@@ -1,0 +1,1140 @@
+{
+  "version": 2,
+  "logicalScene": {
+    "w": 640,
+    "h": 360
+  },
+  "backgrounds": {
+    "01-crane": {
+      "image": "assets/redraw/backgrounds/01-crane.png",
+      "width": 960,
+      "height": 540,
+      "label": "밭과 흙 단면"
+    },
+    "02-roads": {
+      "image": "assets/redraw/backgrounds/02-roads.png",
+      "width": 960,
+      "height": 540,
+      "label": "배달길 지도 바탕"
+    },
+    "03-truck": {
+      "image": "assets/redraw/backgrounds/03-truck.png",
+      "width": 960,
+      "height": 540,
+      "label": "논길과 수로"
+    },
+    "04-sort": {
+      "image": "assets/redraw/backgrounds/04-sort.png",
+      "width": 960,
+      "height": 540,
+      "label": "학교 하역장"
+    },
+    "05-serve": {
+      "image": "assets/redraw/backgrounds/05-serve.png",
+      "width": 960,
+      "height": 540,
+      "label": "급식실 배식대"
+    },
+    "06-tray-jump": {
+      "image": "assets/redraw/backgrounds/06-tray-jump.png",
+      "width": 960,
+      "height": 540,
+      "label": "학교 식당 통로"
+    },
+    "07a-body": {
+      "image": "assets/redraw/backgrounds/07a-body.png",
+      "width": 960,
+      "height": 540,
+      "label": "몸속 에너지 구간"
+    },
+    "07b-waste": {
+      "image": "assets/redraw/backgrounds/07b-waste.png",
+      "width": 960,
+      "height": 540,
+      "label": "잔반 처리장"
+    }
+  },
+  "atlases": {
+    "hero": {
+      "image": "assets/redraw/hero.png",
+      "cellSize": 128,
+      "size": {
+        "w": 512,
+        "h": 512
+      },
+      "frames": {
+        "raw_idle": {
+          "x": 0,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "origin": {
+            "x": 64,
+            "y": 118
+          },
+          "content": {
+            "x": 20,
+            "y": 47,
+            "w": 87,
+            "h": 71
+          }
+        },
+        "raw_focus": {
+          "x": 128,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "origin": {
+            "x": 64,
+            "y": 118
+          },
+          "content": {
+            "x": 148,
+            "y": 47,
+            "w": 87,
+            "h": 71
+          }
+        },
+        "raw_joy": {
+          "x": 256,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "origin": {
+            "x": 64,
+            "y": 118
+          },
+          "content": {
+            "x": 272,
+            "y": 30,
+            "w": 95,
+            "h": 88
+          }
+        },
+        "potato_plain": {
+          "x": 384,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "origin": {
+            "x": 64,
+            "y": 118
+          },
+          "content": {
+            "x": 404,
+            "y": 47,
+            "w": 87,
+            "h": 71
+          }
+        },
+        "raw_tilt_left": {
+          "x": 0,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "origin": {
+            "x": 64,
+            "y": 118
+          },
+          "content": {
+            "x": 18,
+            "y": 162,
+            "w": 92,
+            "h": 84
+          }
+        },
+        "raw_roll": {
+          "x": 128,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "origin": {
+            "x": 64,
+            "y": 118
+          },
+          "content": {
+            "x": 145,
+            "y": 174,
+            "w": 93,
+            "h": 72
+          }
+        },
+        "raw_tilt_right": {
+          "x": 256,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "origin": {
+            "x": 64,
+            "y": 118
+          },
+          "content": {
+            "x": 277,
+            "y": 176,
+            "w": 85,
+            "h": 70
+          }
+        },
+        "raw_airborne": {
+          "x": 384,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "origin": {
+            "x": 64,
+            "y": 118
+          },
+          "content": {
+            "x": 398,
+            "y": 144,
+            "w": 100,
+            "h": 102
+          }
+        },
+        "spiral_idle": {
+          "x": 0,
+          "y": 256,
+          "w": 128,
+          "h": 128,
+          "origin": {
+            "x": 64,
+            "y": 118
+          },
+          "content": {
+            "x": 32,
+            "y": 267,
+            "w": 64,
+            "h": 107
+          }
+        },
+        "spiral_charge": {
+          "x": 128,
+          "y": 256,
+          "w": 128,
+          "h": 128,
+          "origin": {
+            "x": 64,
+            "y": 118
+          },
+          "content": {
+            "x": 140,
+            "y": 299,
+            "w": 103,
+            "h": 75
+          }
+        },
+        "spiral_compress": {
+          "x": 256,
+          "y": 256,
+          "w": 128,
+          "h": 128,
+          "origin": {
+            "x": 64,
+            "y": 118
+          },
+          "content": {
+            "x": 281,
+            "y": 307,
+            "w": 78,
+            "h": 67
+          }
+        },
+        "spiral_jump": {
+          "x": 384,
+          "y": 256,
+          "w": 128,
+          "h": 128,
+          "origin": {
+            "x": 64,
+            "y": 118
+          },
+          "content": {
+            "x": 398,
+            "y": 267,
+            "w": 99,
+            "h": 107
+          }
+        },
+        "scrap_small": {
+          "x": 0,
+          "y": 384,
+          "w": 128,
+          "h": 128,
+          "origin": {
+            "x": 64,
+            "y": 118
+          },
+          "content": {
+            "x": 34,
+            "y": 445,
+            "w": 59,
+            "h": 57
+          }
+        },
+        "scrap_mid": {
+          "x": 128,
+          "y": 384,
+          "w": 128,
+          "h": 128,
+          "origin": {
+            "x": 64,
+            "y": 118
+          },
+          "content": {
+            "x": 147,
+            "y": 444,
+            "w": 90,
+            "h": 58
+          }
+        },
+        "scrap_large": {
+          "x": 256,
+          "y": 384,
+          "w": 128,
+          "h": 128,
+          "origin": {
+            "x": 64,
+            "y": 118
+          },
+          "content": {
+            "x": 275,
+            "y": 423,
+            "w": 89,
+            "h": 79
+          }
+        },
+        "glucose": {
+          "x": 384,
+          "y": 384,
+          "w": 128,
+          "h": 128,
+          "origin": {
+            "x": 64,
+            "y": 118
+          },
+          "content": {
+            "x": 393,
+            "y": 435,
+            "w": 109,
+            "h": 67
+          }
+        }
+      }
+    },
+    "truck": {
+      "image": "assets/redraw/truck.png",
+      "cellSize": 224,
+      "size": {
+        "w": 448,
+        "h": 448
+      },
+      "frames": {
+        "rear": {
+          "x": 0,
+          "y": 0,
+          "w": 224,
+          "h": 224,
+          "origin": {
+            "x": 112,
+            "y": 214
+          },
+          "content": {
+            "x": 41,
+            "y": 50,
+            "w": 141,
+            "h": 164
+          }
+        },
+        "turn_left": {
+          "x": 224,
+          "y": 0,
+          "w": 224,
+          "h": 224,
+          "origin": {
+            "x": 112,
+            "y": 214
+          },
+          "content": {
+            "x": 245,
+            "y": 50,
+            "w": 182,
+            "h": 164
+          }
+        },
+        "turn_right": {
+          "x": 0,
+          "y": 224,
+          "w": 224,
+          "h": 224,
+          "origin": {
+            "x": 112,
+            "y": 214
+          },
+          "content": {
+            "x": 23,
+            "y": 271,
+            "w": 178,
+            "h": 167
+          }
+        },
+        "side": {
+          "x": 224,
+          "y": 224,
+          "w": 224,
+          "h": 224,
+          "origin": {
+            "x": 112,
+            "y": 214
+          },
+          "content": {
+            "x": 232,
+            "y": 287,
+            "w": 208,
+            "h": 151
+          }
+        }
+      }
+    },
+    "school": {
+      "image": "assets/redraw/school.png",
+      "cellSize": 256,
+      "size": {
+        "w": 512,
+        "h": 512
+      },
+      "frames": {
+        "school_main": {
+          "x": 0,
+          "y": 0,
+          "w": 256,
+          "h": 256,
+          "origin": {
+            "x": 128,
+            "y": 246
+          },
+          "content": {
+            "x": 8,
+            "y": 128,
+            "w": 240,
+            "h": 118
+          }
+        },
+        "school_map": {
+          "x": 256,
+          "y": 0,
+          "w": 256,
+          "h": 256,
+          "origin": {
+            "x": 128,
+            "y": 246
+          },
+          "content": {
+            "x": 289,
+            "y": 126,
+            "w": 190,
+            "h": 120
+          }
+        },
+        "delivery_annex": {
+          "x": 0,
+          "y": 256,
+          "w": 256,
+          "h": 256,
+          "origin": {
+            "x": 128,
+            "y": 246
+          },
+          "content": {
+            "x": 23,
+            "y": 405,
+            "w": 210,
+            "h": 97
+          }
+        },
+        "school_gate": {
+          "x": 256,
+          "y": 256,
+          "w": 256,
+          "h": 256,
+          "origin": {
+            "x": 128,
+            "y": 246
+          },
+          "content": {
+            "x": 275,
+            "y": 399,
+            "w": 218,
+            "h": 103
+          }
+        }
+      }
+    }
+  },
+  "overrides": {
+    "01-crane": {
+      "hero_idle": {
+        "atlas": "hero",
+        "frame": "raw_idle",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1.3
+      },
+      "hero_blink": {
+        "atlas": "hero",
+        "frame": "raw_focus",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1.3
+      },
+      "hero_smile": {
+        "atlas": "hero",
+        "frame": "raw_joy",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1.3
+      },
+      "plain_potato_0": {
+        "atlas": "hero",
+        "frame": "potato_plain",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1
+      },
+      "plain_potato_1": {
+        "atlas": "hero",
+        "frame": "potato_plain",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1,
+        "rotationDeg": 12
+      },
+      "plain_potato_2": {
+        "atlas": "hero",
+        "frame": "potato_plain",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1,
+        "rotationDeg": -12
+      },
+      "hero_spin_0": {
+        "atlas": "hero",
+        "frame": "raw_tilt_left",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1.3
+      },
+      "hero_spin_1": {
+        "atlas": "hero",
+        "frame": "raw_roll",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1.3
+      },
+      "hero_spin_2": {
+        "atlas": "hero",
+        "frame": "raw_tilt_right",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1.3
+      },
+      "hero_spin_3": {
+        "atlas": "hero",
+        "frame": "raw_airborne",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1.3
+      }
+    },
+    "02-roads": {
+      "map_school": {
+        "atlas": "school",
+        "frame": "school_map",
+        "logical": {
+          "w": 64,
+          "h": 64,
+          "origin": {
+            "x": 32,
+            "y": 32
+          },
+          "points": {}
+        },
+        "visualScale": 1
+      },
+      "map_truck": {
+        "atlas": "truck",
+        "frame": "side",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1
+      }
+    },
+    "03-truck": {
+      "truck_neutral": {
+        "atlas": "truck",
+        "frame": "rear",
+        "logical": {
+          "w": 64,
+          "h": 64,
+          "origin": {
+            "x": 32,
+            "y": 32
+          },
+          "points": {}
+        },
+        "visualScale": 1
+      },
+      "truck_left": {
+        "atlas": "truck",
+        "frame": "turn_left",
+        "logical": {
+          "w": 64,
+          "h": 64,
+          "origin": {
+            "x": 32,
+            "y": 32
+          },
+          "points": {}
+        },
+        "visualScale": 1
+      },
+      "truck_right": {
+        "atlas": "truck",
+        "frame": "turn_right",
+        "logical": {
+          "w": 64,
+          "h": 64,
+          "origin": {
+            "x": 32,
+            "y": 32
+          },
+          "points": {}
+        },
+        "visualScale": 1
+      },
+      "truck_brake": {
+        "atlas": "truck",
+        "frame": "rear",
+        "logical": {
+          "w": 64,
+          "h": 64,
+          "origin": {
+            "x": 32,
+            "y": 32
+          },
+          "points": {}
+        },
+        "visualScale": 1
+      },
+      "delivery_school": {
+        "atlas": "school",
+        "frame": "school_main",
+        "logical": {
+          "w": 64,
+          "h": 64,
+          "origin": {
+            "x": 32,
+            "y": 32
+          },
+          "points": {}
+        },
+        "visualScale": 1
+      },
+      "truck_map_side": {
+        "atlas": "truck",
+        "frame": "side",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1
+      }
+    },
+    "04-sort": {
+      "ingredient_potato": {
+        "atlas": "hero",
+        "frame": "potato_plain",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1
+      },
+      "ingredient_hero": {
+        "atlas": "hero",
+        "frame": "raw_idle",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1.16
+      },
+      "loading_door": {
+        "atlas": "school",
+        "frame": "delivery_annex",
+        "logical": {
+          "w": 64,
+          "h": 64,
+          "origin": {
+            "x": 32,
+            "y": 32
+          },
+          "points": {}
+        },
+        "visualScale": 1
+      },
+      "loading_truck": {
+        "atlas": "truck",
+        "frame": "side",
+        "logical": {
+          "w": 64,
+          "h": 64,
+          "origin": {
+            "x": 32,
+            "y": 32
+          },
+          "points": {}
+        },
+        "visualScale": 1
+      }
+    },
+    "05-serve": {
+      "spiral_pose": {
+        "atlas": "hero",
+        "frame": "spiral_idle",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1.3
+      }
+    },
+    "06-tray-jump": {
+      "spiral_idle": {
+        "atlas": "hero",
+        "frame": "spiral_idle",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1.3
+      },
+      "spiral_charge_1": {
+        "atlas": "hero",
+        "frame": "spiral_charge",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1.3
+      },
+      "spiral_charge_2": {
+        "atlas": "hero",
+        "frame": "spiral_compress",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1.3
+      },
+      "spiral_jump": {
+        "atlas": "hero",
+        "frame": "spiral_jump",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1.3
+      },
+      "spiral_land": {
+        "atlas": "hero",
+        "frame": "spiral_compress",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1.3
+      }
+    },
+    "07a-body": {
+      "glucose_idle": {
+        "atlas": "hero",
+        "frame": "glucose",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1.3
+      },
+      "glucose_blink": {
+        "atlas": "hero",
+        "frame": "glucose",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1.3
+      },
+      "glucose_send": {
+        "atlas": "hero",
+        "frame": "glucose",
+        "logical": {
+          "w": 32,
+          "h": 32,
+          "origin": {
+            "x": 16,
+            "y": 16
+          },
+          "points": {}
+        },
+        "visualScale": 1.3
+      }
+    },
+    "07b-waste": {
+      "scrap_small_roll_0": {
+        "atlas": "hero",
+        "frame": "scrap_small",
+        "logical": {
+          "w": 64,
+          "h": 64,
+          "origin": {
+            "x": 32,
+            "y": 32
+          },
+          "points": {}
+        },
+        "visualScale": 1.3
+      },
+      "scrap_small_roll_1": {
+        "atlas": "hero",
+        "frame": "scrap_small",
+        "logical": {
+          "w": 64,
+          "h": 64,
+          "origin": {
+            "x": 32,
+            "y": 32
+          },
+          "points": {}
+        },
+        "visualScale": 1.3,
+        "rotationDeg": 90
+      },
+      "scrap_small_roll_2": {
+        "atlas": "hero",
+        "frame": "scrap_small",
+        "logical": {
+          "w": 64,
+          "h": 64,
+          "origin": {
+            "x": 32,
+            "y": 32
+          },
+          "points": {}
+        },
+        "visualScale": 1.3,
+        "rotationDeg": 180
+      },
+      "scrap_small_roll_3": {
+        "atlas": "hero",
+        "frame": "scrap_small",
+        "logical": {
+          "w": 64,
+          "h": 64,
+          "origin": {
+            "x": 32,
+            "y": 32
+          },
+          "points": {}
+        },
+        "visualScale": 1.3,
+        "rotationDeg": 270
+      },
+      "scrap_mid_roll_0": {
+        "atlas": "hero",
+        "frame": "scrap_mid",
+        "logical": {
+          "w": 64,
+          "h": 64,
+          "origin": {
+            "x": 32,
+            "y": 32
+          },
+          "points": {}
+        },
+        "visualScale": 1.3
+      },
+      "scrap_mid_roll_1": {
+        "atlas": "hero",
+        "frame": "scrap_mid",
+        "logical": {
+          "w": 64,
+          "h": 64,
+          "origin": {
+            "x": 32,
+            "y": 32
+          },
+          "points": {}
+        },
+        "visualScale": 1.3,
+        "rotationDeg": 90
+      },
+      "scrap_mid_roll_2": {
+        "atlas": "hero",
+        "frame": "scrap_mid",
+        "logical": {
+          "w": 64,
+          "h": 64,
+          "origin": {
+            "x": 32,
+            "y": 32
+          },
+          "points": {}
+        },
+        "visualScale": 1.3,
+        "rotationDeg": 180
+      },
+      "scrap_mid_roll_3": {
+        "atlas": "hero",
+        "frame": "scrap_mid",
+        "logical": {
+          "w": 64,
+          "h": 64,
+          "origin": {
+            "x": 32,
+            "y": 32
+          },
+          "points": {}
+        },
+        "visualScale": 1.3,
+        "rotationDeg": 270
+      },
+      "scrap_large_roll_0": {
+        "atlas": "hero",
+        "frame": "scrap_large",
+        "logical": {
+          "w": 64,
+          "h": 64,
+          "origin": {
+            "x": 32,
+            "y": 32
+          },
+          "points": {}
+        },
+        "visualScale": 1.3
+      },
+      "scrap_large_roll_1": {
+        "atlas": "hero",
+        "frame": "scrap_large",
+        "logical": {
+          "w": 64,
+          "h": 64,
+          "origin": {
+            "x": 32,
+            "y": 32
+          },
+          "points": {}
+        },
+        "visualScale": 1.3,
+        "rotationDeg": 90
+      },
+      "scrap_large_roll_2": {
+        "atlas": "hero",
+        "frame": "scrap_large",
+        "logical": {
+          "w": 64,
+          "h": 64,
+          "origin": {
+            "x": 32,
+            "y": 32
+          },
+          "points": {}
+        },
+        "visualScale": 1.3,
+        "rotationDeg": 180
+      },
+      "scrap_large_roll_3": {
+        "atlas": "hero",
+        "frame": "scrap_large",
+        "logical": {
+          "w": 64,
+          "h": 64,
+          "origin": {
+            "x": 32,
+            "y": 32
+          },
+          "points": {}
+        },
+        "visualScale": 1.3,
+        "rotationDeg": 270
+      }
+    }
+  },
+  "stageAccents": {
+    "truck": {
+      "heroFrame": "raw_focus",
+      "drawsInBed": true,
+      "truckFrames": [
+        "rear",
+        "turn_left",
+        "turn_right"
+      ],
+      "normalizedHeroCenter": {
+        "rear": [
+          0.506,
+          0.52
+        ],
+        "turn_left": [
+          0.52,
+          0.53
+        ],
+        "turn_right": [
+          0.5,
+          0.53
+        ]
+      }
+    },
+    "cutscene": [
+      "raw_idle",
+      "raw_airborne",
+      "spiral_idle"
+    ],
+    "body": "glucose",
+    "waste": [
+      "scrap_small",
+      "scrap_mid",
+      "scrap_large"
+    ]
+  }
+}

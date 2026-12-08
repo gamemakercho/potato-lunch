@@ -4,7 +4,6 @@ const SERVE = '05-serve';
 const JUMP = '06-tray-jump';
 
 const ROOM_WIDTH = 640;
-const ROOM_HEIGHT = 360;
 
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 const lerp = (start, end, progress) => start + (end - start) * progress;
@@ -35,57 +34,13 @@ function linePixels(g, x1, y1, x2, y2, thickness, color, stride = 2) {
   }
 }
 
-function windowPanel(g, x, y, size) {
-  const {palette: p} = g;
-  g.rect(x - 3, y - 3, size + 6, size + 8, p.slate);
-  g.rect(x, y, size, size, p.cyan);
-  anchored(g, JUMP, 'cafeteria_window', x + size / 2, y + size / 2, size / 53);
-  g.rect(x + 5, y + 12, size * 0.15, 4, p.white);
-  g.rect(x + 9, y + 8, size * 0.08, 4, p.white);
-  g.rect(x + size * 0.68, y + 19, size * 0.20, 3, p.white);
-  g.rect(x + size * 0.72, y + 15, size * 0.12, 3, p.white);
-  g.rect(x + 3, y + size - 15, size / 2 - 6, 3, p.leaf);
-  g.rect(x + size / 2 + 2, y + size - 15, size / 2 - 5, 3, p.leaf);
-  g.rect(x - 4, y + size + 3, size + 8, 4, p.lightMetal);
-}
-
 function kitchen(g) {
-  const {palette: p} = g;
-  g.rect(0, 0, ROOM_WIDTH, ROOM_HEIGHT, p.card);
-  for (let y = 0; y < 240; y += 32) {
-    for (let x = 0; x < ROOM_WIDTH; x += 32) {
-      g.sprite(COMMON, 'kitchen_wall_tile', x, y);
-    }
-  }
-
-  g.rect(0, 0, ROOM_WIDTH, 6, p.woodEdge);
-  g.rect(0, 8, ROOM_WIDTH, 3, p.milk);
-  windowPanel(g, 417, 24, 90);
-  windowPanel(g, 519, 24, 90);
-  g.rect(404, 123, 214, 4, p.woodEdge);
-  g.rect(0, 198, ROOM_WIDTH, 4, p.milk);
-  g.rect(0, 202, ROOM_WIDTH, 15, p.glass);
-  g.rect(0, 216, ROOM_WIDTH, 4, p.cool);
-  g.rect(0, 220, ROOM_WIDTH, 3, p.pine);
-
-  g.rect(0, 240, ROOM_WIDTH, 120, p.glass);
-  for (let y = 240; y < ROOM_HEIGHT; y += 32) {
-    for (let x = 0; x < ROOM_WIDTH; x += 32) {
-      g.sprite(COMMON, 'kitchen_floor_tile', x, y);
-    }
-  }
-
-  g.rect(0, 238, ROOM_WIDTH, 80, p.metal);
-  for (let x = 7; x < ROOM_WIDTH - 36; x += 108) {
-    g.rect(x, 247, 102, 62, p.lightMetal);
-    g.rect(x + 3, 250, 96, 56, p.metal);
-    g.rect(x + 37, 258, 24, 4, p.shadow);
-    g.rect(x + 37, 258, 24, 2, p.lightMetal);
-  }
-  g.rect(0, 311, ROOM_WIDTH, 7, p.slate);
-  g.rect(0, 228, ROOM_WIDTH, 10, p.shadow);
-  g.rect(0, 223, ROOM_WIDTH, 8, p.lightMetal);
-  g.rect(0, 226, ROOM_WIDTH, 2, p.white);
+  const p = g.palette;
+  g.background(SERVE);
+  g.rect(0, 230, ROOM_WIDTH, 5, p.lightMetal);
+  g.rect(0, 235, ROOM_WIDTH, 4, p.shadow);
+  g.rect(0, 239, ROOM_WIDTH, 63, p.metal);
+  g.rect(0, 300, ROOM_WIDTH, 4, p.shadow);
 }
 
 function pot(g, x, base, width) {
@@ -301,51 +256,7 @@ function createServe(api, data) {
 }
 
 function cafeteria(g, cameraX = 0) {
-  const {palette: p} = g;
-  g.rect(0, 0, ROOM_WIDTH, ROOM_HEIGHT, p.milk);
-  g.rect(0, 0, ROOM_WIDTH, 31, p.lightMetal);
-  g.rect(0, 31, ROOM_WIDTH, 3, p.metal);
-  g.rect(0, 145, ROOM_WIDTH, 94, p.glass);
-  g.rect(0, 145, ROOM_WIDTH, 4, p.white);
-  g.rect(0, 212, ROOM_WIDTH, 4, p.mint);
-  g.rect(0, 232, ROOM_WIDTH, 6, p.cool);
-
-  const wallShift = (cameraX * 0.32) % 146;
-  for (let column = -1; column < 6; column++) {
-    const x = Math.round(column * 146 - wallShift);
-    windowPanel(g, x + 19, 44, 91);
-    g.rect(x + 118, 34, 24, 193, p.card);
-    g.rect(x + 121, 35, 18, 116, p.milk);
-    g.rect(x + 121, 153, 18, 74, p.mint);
-    g.rect(x + 140, 36, 3, 193, p.cool);
-    g.rect(x + 59, 10, 50, 4, p.shadow);
-    g.rect(x + 54, 13, 60, 4, p.metal);
-    g.rect(x + 57, 14, 54, 4, p.white);
-    g.rect(x + 71, 0, 3, 10, p.metal);
-    g.rect(x + 95, 0, 3, 10, p.metal);
-  }
-
-  g.rect(0, 237, ROOM_WIDTH, 123, p.glass);
-  for (let y = 240; y < 361; y += 32) {
-    g.rect(0, y, ROOM_WIDTH, 1, p.white);
-  }
-  const floorShift = cameraX % 80;
-  for (let line = -2; line < 12; line++) {
-    const x = line * 80 - floorShift;
-    linePixels(g, 320 + (x - 320) * 0.61, 238, x, ROOM_HEIGHT, 1, p.white);
-  }
-
-  const tableShift = (cameraX * 0.72) % 213;
-  for (let table = -1; table < 4; table++) {
-    const x = table * 213 + 117 - tableShift;
-    g.rect(x - 54, 252, 110, 3, p.cool);
-    anchored(g, JUMP, 'dining_table', x - 40, 218, 1.25);
-    anchored(g, JUMP, 'dining_table', x + 39, 218, 1.25);
-    g.rect(x - 76, 197, 153, 4, p.woodEdge);
-    g.rect(x - 77, 194, 154, 4, p.wood);
-    g.rect(x - 65, 219, 132, 4, p.milk);
-    g.rect(x - 64, 222, 130, 3, p.slate);
-  }
+  g.background(JUMP, Math.sin(cameraX / 180) * 10);
 }
 
 const WALK_FRAMES = [135, 150, 125];

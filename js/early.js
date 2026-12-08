@@ -10,89 +10,10 @@ function spriteAt(g, sheet, key, x, y, scale = 1, attachment = 'origin') {
   g.sprite(sheet, key, x - anchor.x * scale, y - anchor.y * scale, scale);
 }
 
-function polygon(g, color, points) {
-  const { ctx } = g;
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(...points[0]);
-  for (const point of points.slice(1)) ctx.lineTo(...point);
-  ctx.closePath();
-  ctx.fill();
-}
-
-function tileArea(g, sheet, frame, y, bottom, scale = 1) {
-  const size = 32 * scale;
-  for (let row = y; row < bottom; row += size) {
-    for (let col = 0; col < W; col += size) g.sprite(sheet, frame, col, row, scale);
-  }
-}
-
-function pixelCloud(g, x, y, scale = 1) {
-  g.rect(x, y + 13 * scale, 54 * scale, 8 * scale, '#b9dfdc');
-  g.rect(x + 7 * scale, y + 8 * scale, 39 * scale, 10 * scale, '#eff4de');
-  g.rect(x + 19 * scale, y, 19 * scale, 14 * scale, '#eff4de');
-  g.rect(x + 28 * scale, y + 4 * scale, 14 * scale, 13 * scale, '#eff4de');
-  g.rect(x + 2 * scale, y + 12 * scale, 54 * scale, 6 * scale, '#eff4de');
-}
-
-function hills(g, horizon, above = '#a1d9e0') {
-  const p = g.palette;
-  g.rect(0, 0, W, H, above);
-  g.rect(0, 0, W, 31, '#88c8dc');
-  g.rect(0, 31, W, 2, '#8cd0e0');
-  pixelCloud(g, 35, 23);
-  pixelCloud(g, 152, 64, 0.65);
-  pixelCloud(g, 406, 22, 1.2);
-  pixelCloud(g, 548, 69, 0.7);
-  polygon(g, '#78a9a2', [[0,horizon-22],[43,horizon-49],[70,horizon-42],[139,horizon-83],
-    [206,horizon-46],[234,horizon-57],[293,horizon-32],[352,horizon-63],[409,horizon-39],
-    [461,horizon-71],[510,horizon-55],[570,horizon-81],[640,horizon-39],[640,horizon],[0,horizon]]);
-  polygon(g, '#5f8d7c', [[0,horizon-23],[59,horizon-31],[112,horizon-22],[156,horizon-45],
-    [217,horizon-29],[270,horizon-38],[316,horizon-59],[373,horizon-37],[424,horizon-45],
-    [472,horizon-25],[524,horizon-40],[576,horizon-30],[640,horizon-49],[640,horizon],[0,horizon]]);
-  g.rect(0, horizon - 3, W, 7, p.pine);
-  for (let i = 0; i < 25; i++) {
-    const x = i * 28 + i % 3 * 3;
-    g.rect(x, horizon - 9 - i % 3, 11, 10, p.pine);
-    g.rect(x + 2, horizon - 12 - i % 3, 8, 8, '#63925b');
-  }
-}
-
 function drawCraneBackdrop(g) {
   const p = g.palette;
   const sheet = '01-crane';
-  hills(g, 175);
-  g.rect(0, 174, W, 57, '#a4c46d');
-  g.rect(0, 176, W, 8, '#bfd381');
-  for (let row = 0; row < 4; row++) {
-    for (let col = 0; col < 30; col++) {
-      const x = col * 24 + row * 6;
-      const y = 177 + row * 12 + (col % 4 === 1 ? 2 : 0);
-      g.rect(x, y + 6, 20, 5, '#a4764b');
-      g.rect(x + 7, y + 1, 3, 9, p.pine);
-      g.rect(x + 2, y, 6, 5, p.green);
-      g.rect(x + 9, y - 2, 6, 5, '#729953');
-    }
-  }
-  spriteAt(g, sheet, 'farm_shed', 96, 145, 1.6);
-  spriteAt(g, sheet, 'farm_shed', 501, 155, 0.78);
-  g.rect(133, 168, 44, 7, '#6e635c');
-  g.rect(141, 153, 43, 16, '#c8ddd7');
-  g.rect(149, 147, 28, 9, '#dbe9db');
-  for (let x = 146; x < 180; x += 9) g.rect(x, 152, 2, 18, '#a3bbb5');
-  tileArea(g, sheet, 'soil_tile', 229, H);
-  g.rect(0, 295, W, 65, '#ad684a');
-  for (let col = 0; col < 31; col++) {
-    const x = col * 22;
-    g.rect(x, 223 + col % 3 * 2, 16, 7, p.pine);
-    g.rect(x + 4, 230 + (col * 5) % 14, 17, 5, '#c58258');
-    g.rect(x + 6, 311 + (col * 7) % 44, 5 + col % 7, 3, '#895444');
-    g.rect(x - 2, 309 + (col * 13) % 44, 4, 2, '#cc8e5d');
-  }
-  for (let x = 17; x < W; x += 65) {
-    g.rect(x, 294, 35, 2, '#714438');
-    g.rect(x + 17, 289, 25, 3, '#88533e');
-  }
+  g.background(sheet);
   g.rect(0, 0, W, 42, 'rgba(63, 73, 98, 0.12)');
   for (let x = 0; x < W; x += 32) g.sprite(sheet, 'rail_tile', x, 27);
   for (let x = 46; x < W; x += 128) {
@@ -275,33 +196,7 @@ function boxGeometry(overlay, node, previous) {
 }
 
 function drawMap(g) {
-  const p = g.palette;
-  g.rect(0, 0, W, H, '#91b86c');
-  polygon(g, '#739d65', [[0,53],[58,17],[126,42],[164,23],[245,48],[305,6],
-    [397,20],[449,46],[521,11],[582,36],[640,5],[640,0],[0,0]]);
-  polygon(g, '#a8c579', [[0,92],[81,53],[133,49],[172,92],[179,178],[124,207],[0,212]]);
-  polygon(g, '#a9c37b', [[640,67],[584,48],[514,63],[489,143],[522,207],[640,211]]);
-  polygon(g, '#bab173', [[0,277],[74,252],[146,265],[175,360],[0,360]]);
-  polygon(g, '#b2bf6b', [[640,251],[553,273],[529,314],[527,360],[640,360]]);
-  g.rect(0, 237, W, 14, '#ab9672');
-  g.rect(0, 235, W, 3, '#d4b68a');
-  for (let x = 1; x < W; x += 17) {
-    g.rect(x, 242, 13, 2, '#817e62');
-    g.rect(x + 8, 246, 14, 3, '#c4ad83');
-  }
-  for (let i = 0; i < 62; i++) {
-    const x = 12 + (i * 109) % 621;
-    const y = 22 + (i * 61) % 328;
-    g.rect(x, y, 8, 3, '#759e61');
-    g.rect(x + 2, y - 2, 3, 4, '#bed185');
-  }
-  for (let row = 0; row < 4; row++) {
-    for (let col = 0; col < 5; col++) {
-      g.rect(col * 13 + 6 + row * 6, 294 + row * 14, 5, 9, '#d8bd61');
-      g.rect(630 - col * 13 - row * 8, 277 + row * 16, 5, 7, p.pine);
-      g.rect(627 - col * 13 - row * 8, 275 + row * 16, 6, 4, p.grass);
-    }
-  }
+  g.background('02-roads');
 }
 
 function roads(api, data) {
@@ -546,19 +441,10 @@ function truck(api, data) {
       const depth = 1 / ((d - distance) / 53 + 1 / baseDepth);
       return horizon + (H - horizon) * depth;
     }
-    hills(g, horizon);
+    g.background(sheet, cameraX * -32);
     const schoolY = heightAt(course + 23);
     const schoolProjection = project(schoolY);
     const schoolScale = 0.66 + clamp((distance - course + 360) / 360, 0, 1) * 0.85;
-    g.rect(0, horizon + 4, W, H - horizon, '#a6b672');
-    for (let y = 118; y < H; y += y >= 250 ? 39 : 23) {
-      const scale = y < 174 ? 0.73 : y < 250 ? 1.15 : 1.65;
-      const step = 32 * scale;
-      const drift = Math.floor(cameraX * (-y / 13));
-      for (let x = -step + drift % step; x < W; x += step) {
-        g.sprite(sheet, 'paddy_tile', x, y, [scale, (y >= 250 ? 39 : 23) / 32]);
-      }
-    }
     for (let y = horizon + 2; y < H; y += 2) {
       const { d, x, half, scale } = project(y);
       const left = x - half;
@@ -602,7 +488,10 @@ function truck(api, data) {
       const dust = Math.floor(age * 9) % 3;
       spriteAt(g, sheet, 'tire_dust_' + dust, truckX + (held ? -42 : 40), carY + 29, 1.11);
     }
-    spriteAt(g, sheet, 'truck_' + stance, truckX, carY, 1.8);
+    spriteAt(g, sheet, 'truck_' + stance, truckX, carY, 1.95);
+    const cargoShift = stance === 'left' ? 9 : stance === 'right' ? -7 : 0;
+    spriteAt(g, '01-crane', braking ? 'hero_blink' : 'hero_idle',
+      truckX + cargoShift, carY - 21 + Math.sin(age * 13) * 1.5, 1.02);
   }
 
   return {
@@ -610,15 +499,12 @@ function truck(api, data) {
     finishSeconds: 1.16,
     outcome(g, t) {
       const p = g.palette;
-      hills(g, 180);
-      g.rect(0, 176, W, 98, '#82a164');
-      g.rect(0, 267, W, 93, '#696c82');
-      g.rect(0, 263, W, 9, '#c1b69b');
-      for (let x = 0; x < W; x += 36) g.rect(x, 320, 23, 3, '#9c9aa4');
+      g.background('04-sort');
       spriteAt(g, sheet, 'delivery_school', 426, 198, 3.1);
       g.text('미향중', 424, 143, { size: 17, align: 'center', color: p.ink, weight: 900 });
       const x = mix(129, 242, smooth(clamp(t / 0.37, 0, 1)));
       spriteAt(g, sheet, 'truck_brake', x, 258, 2);
+      if (t <= 0.37) spriteAt(g, '01-crane', 'hero_idle', x, 236, 1.02);
       if (t > 0.37) {
         const drop = smooth(clamp((t - 0.37) / 0.53, 0, 1));
         const boxX = mix(239, 329, drop);
@@ -660,43 +546,11 @@ function truck(api, data) {
 }
 
 function drawSortingDepot(g) {
-  const p = g.palette;
-  const sheet = '04-sort';
-  g.rect(0, 0, W, H, '#d8cfbc');
-  g.rect(0, 0, W, 8, '#626278');
-  g.rect(0, 9, W, 8, '#eeead3');
-  g.rect(0, 91, W, 113, '#b8b6b5');
-  for (let y = 98; y < 221; y += 20) {
-    g.rect(0, y, W, 1, '#9293a0');
-    for (let x = y % 3 * 6 - 9; x < W; x += 22) g.rect(x, y, 1, 20, '#9fa1aa');
-  }
-  g.rect(0, 216, W, 9, '#787989');
-  tileArea(g, sheet, 'loading_floor_tile', 226, H);
-  g.rect(13, 5, 189, 177, p.ink);
-  g.rect(22, 14, 171, 148, '#c6e1d7');
-  g.rect(23, 74, 169, 89, '#9aaf78');
-  g.rect(21, 125, 174, 39, p.slate);
-  for (let i = 0; i < 14; i++) {
-    const x = 24 + i * 12;
-    g.rect(x, 86 + (i * 3) % 11, 12, 28, '#528159');
-    g.rect(x + 3, 81 + (i * 2) % 12, 8, 14, '#719a62');
-  }
-  spriteAt(g, '03-truck', 'delivery_school', 142, 78, 1.27);
-  spriteAt(g, sheet, 'loading_truck', 79, 122, 1.91);
-  for (let y = 17; y < 168; y += 16) {
-    g.rect(14, y, 5, 8, p.gold);
-    g.rect(195, y, 5, 8, p.gold);
-  }
-  spriteAt(g, sheet, 'loading_door', 553, 100, 2.25);
-  g.rect(511, 118, 104, 5, '#71667b');
-  g.rect(509, 152, 108, 6, '#71667b');
-  g.rect(535, 98, 47, 20, '#bb8c5d');
-  g.rect(539, 100, 39, 3, p.card);
-  g.rect(530, 130, 37, 22, '#58856a');
-  g.rect(572, 132, 36, 19, '#bb8c5d');
+  g.background('04-sort');
+  spriteAt(g, '04-sort', 'loading_truck', 113, 189, 2.15);
   g.rect(244, 31, 149, 37, '#9b7763');
-  g.rect(247, 34, 143, 31, p.milk);
-  g.text('미향중 급식실', 318, 53, { size: 17, align: 'center', color: p.ink, weight: 900 });
+  g.rect(247, 34, 143, 31, g.palette.milk);
+  g.text('미향중 급식실', 318, 55, { size: 17, align: 'center', color: g.palette.ink, weight: 900 });
 }
 
 function sort(api, data) {

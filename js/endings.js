@@ -34,19 +34,10 @@ function check(g, x, y, color) {
 }
 
 function vesselBackdrop(g, time) {
-  const { ctx, rect, palette } = g;
+  const { ctx, rect } = g;
   const wallAt = y => 317 + Math.round(5 * Math.sin(y / 108)) * 4;
-  rect(0, 0, 640, 360, palette.violet);
-  for (let y = 0; y < 360; y += 64) {
-    for (let x = 352; x < 640; x += 64) g.sprite(BODY, 'outside_muscle_tile', x, y, 2);
-  }
-  rect(355, 0, 285, 360, 'rgba(68,28,82,.33)');
-  for (let stripe = 0; stripe < 10; stripe++) {
-    for (let x = 348; x < 640; x += 8) {
-      const y = 6 + stripe * 40 + Math.round(2 * Math.sin(x / 41 + stripe)) * 4;
-      rect(x, y, 8, 3, stripe % 2 ? '#855185' : '#63396c');
-    }
-  }
+  g.background(BODY);
+  rect(345, 0, 295, 360, 'rgba(62,28,74,.27)');
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(0, 0);
@@ -57,27 +48,6 @@ function vesselBackdrop(g, time) {
   ctx.lineTo(0, 384);
   ctx.closePath();
   ctx.clip();
-  rect(0, 0, 384, 360, palette.blood);
-  for (let y = 0; y < 360; y += 64) {
-    for (let x = 0; x < 360; x += 64) {
-      ctx.globalAlpha = .3;
-      g.sprite(BODY, 'vessel_tile', x, y, 2);
-      ctx.globalAlpha = 1;
-    }
-  }
-  for (let x = 0; x < 356; x += 6) {
-    const wave = Math.round(3.1 * Math.sin(x / 32)) * 4;
-    const top = 22 + wave;
-    const lower = 323 - Math.round(2.7 * Math.sin(x / 39 + 1)) * 4;
-    rect(x, 0, 6, top + 8, '#eb536f');
-    rect(x, top - 2, 6, 6, '#ff7b81');
-    rect(x, top + 4, 6, 8, '#c03759');
-    rect(x, top + 12, 6, 4, '#722041');
-    rect(x, lower - 4, 6, 5, '#741f40');
-    rect(x, lower, 6, 360 - lower, '#e34f6a');
-    rect(x, lower + 5, 6, 5, '#fa8383');
-    rect(x, lower + 17, 6, 5, '#bd3456');
-  }
   for (let i = 0; i < 10; i++) {
     const x = wrap(i * 62 - time * (25 + 4 * (i % 3)), 400) - 35;
     if (x > 312) continue;
@@ -231,46 +201,7 @@ function body(api, data) {
 }
 
 function factoryBackdrop(g, camera) {
-  const { rect, palette } = g;
-  rect(0, 0, 640, 360, palette.glass);
-  const parallax = camera * .27;
-  for (let y = 28; y < 360; y += 32) {
-    for (let x = -wrap(parallax, 32); x < 640; x += 32) {
-      g.sprite(WASTE, 'factory_wall_tile', x, y, 1);
-    }
-  }
-  rect(0, 0, 640, 360, 'rgba(158,232,212,.18)');
-  for (let bx = -wrap(parallax, 232); bx < 640; bx += 232) {
-    rect(bx, 0, 11, 360, '#558384');
-    rect(bx + 2, 0, 3, 360, '#6d9fa0');
-    rect(bx - 4, 3, 19, 8, '#385761');
-    rect(bx, 150, 11, 6, '#466d73');
-    rect(bx + 84, 23, 4, 20, '#3e646c');
-    rect(bx + 139, 23, 4, 20, '#3e646c');
-    rect(bx + 77, 39, 73, 15, '#4b5669');
-    rect(bx + 81, 43, 65, 9, '#ffca63');
-    rect(bx + 85, 50, 57, 7, '#fff1ae');
-  }
-  rect(0, 17, 640, 13, '#426973');
-  rect(0, 18, 640, 4, '#72a5a3');
-
-  for (let bx = 51 - wrap(parallax, 259); bx < 690; bx += 259) {
-    rect(bx - 20, 75, 182, 17, '#315d68');
-    rect(bx - 20, 77, 182, 5, '#699d9b');
-    rect(bx + 153, 85, 14, 72, '#315d68');
-    rect(bx + 155, 85, 4, 72, '#6eaaaa');
-    rect(bx + 12, 71, 9, 25, '#557a80');
-    rect(bx + 106, 71, 9, 25, '#557a80');
-    g.sprite(WASTE, 'digester_tank', bx - 18, 91, 2.08);
-    rect(bx - 18, 284, 143, 9, '#548584');
-    rect(bx + 115, 165, 4, 119, '#eebb65');
-    rect(bx + 133, 165, 4, 119, '#eebb65');
-    for (let y = 172; y < 284; y += 13) rect(bx + 119, y, 14, 3, '#ffe098');
-  }
-  rect(0, 215, 640, 7, '#426975');
-  rect(0, 222, 640, 6, '#78adaa');
-  rect(0, 333, 640, 27, '#356276');
-  rect(0, 334, 640, 3, '#578683');
+  g.background(WASTE, Math.sin(camera / 225) * 9);
 }
 
 function waste(api, data) {
