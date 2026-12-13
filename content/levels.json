@@ -76,8 +76,8 @@
     },
     "body": {
       "title": "전분 소화 리듬",
-      "art": "07a-body",
-      "instruction": "전분이 판정선에 닿을 때 아래 건반을 눌러요."
+      "art": "07a-digestion-rhythm",
+      "instruction": "감자가 테두리에 포개질 때 같은 색 버튼을 눌러요."
     },
     "waste": {
       "title": "잔반 굴리기",

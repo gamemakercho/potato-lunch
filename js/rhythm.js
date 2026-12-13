@@ -4,16 +4,25 @@ const LENGTH = 18.65;
 const TRAVEL = 1.95;
 const HIT_WINDOW = 0.29;
 const PERFECT_WINDOW = 0.13;
-const DELIVERY_TIME = 0.64;
+const TRANSFORM_TIME = 0.15;
+const DELIVERY_TIME = 0.74;
 const CLEAR_HITS = 7;
 
 const LANE_WIDTH = 144;
 const BOARD_X = 104;
-const NOTE_TOP = 56;
-const HIT_Y = 214;
-const MUSCLE_Y = 320;
-const palette = ['#ffd091', '#ffe6a0', '#a9eac0'];
+const NOTE_TOP = 40;
+const HIT_Y = 210;
+const MUSCLE_Y = 323;
+const laneColors = [
+  { main: '#ffc667', light: '#fff0ba', shade: '#da9445', outline: '#8a5039' },
+  { main: '#ed967d', light: '#ffe0ce', shade: '#c97167', outline: '#8b4650' },
+  { main: '#a4c98d', light: '#e7f5c9', shade: '#7ca46e', outline: '#4b6752' },
+];
 const keyboards = { KeyA: 0, KeyS: 1, KeyD: 2, ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2 };
+const potatoShape = new Path2D('M-11 0h1v-3h2v-2h3v-1h3v-2h7v1h3v2h2v2h1v6h-1v2H8v2H5v1H1v1h-6V8h-3V6h-2V4h-1Z');
+const potatoShade = new Path2D('M-10 3h2v2h3v1h6V5h4V4h2V2h2v-4h1v5H9v2H7v2H5v1H1v1h-6V8h-3V6h-2Z');
+const potatoGlint = new Path2D('M-8 -1h1v-2h2v-1h3v-1h4v1H0v1h-3v1h-2v2h-3Z');
+let sharedVoiceKeys;
 
 export const CHART = [
   [0, 1], [2, 1], [4, 0], [6, 2], [8, 1], [10, 0], [12, 1],
@@ -23,22 +32,104 @@ export const CHART = [
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 const laneX = lane => BOARD_X + (lane + 0.5) * LANE_WIDTH;
 
-function drawStarch(g, x, y, lane) {
-  const width = 54;
-  const left = x - width / 2;
-  g.rect(left + 4, y - 12, width - 8, 24, '#4c3945');
-  g.rect(left, y - 8, width, 16, '#4c3945');
-  g.rect(left + 4, y - 7, width - 8, 14, palette[lane]);
-  for (const dx of [-13, 0, 13]) {
-    g.rect(x + dx - 4, y - 3, 8, 6, '#fff8df');
-    g.rect(x + dx - 2, y - 5, 4, 10, '#fff8df');
+function drawPotato(g, x, y, lane, filled, lit = false) {
+  const { ctx } = g;
+  const color = laneColors[lane];
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(3.4, 1.6);
+  if (filled) {
+    ctx.fillStyle = color.main;
+    ctx.fill(potatoShape);
+    ctx.fillStyle = color.shade;
+    ctx.fill(potatoShade);
+    ctx.fillStyle = color.light;
+    ctx.fill(potatoGlint);
+    ctx.fillStyle = color.outline;
+    ctx.fillRect(-5, 2, 2, 2);
+    ctx.fillRect(4, -5, 2, 2);
   }
+  ctx.strokeStyle = color.outline;
+  ctx.lineWidth = filled ? .8 : 2.25;
+  ctx.stroke(potatoShape);
+  if (!filled || lit) {
+    ctx.strokeStyle = lit ? '#fffae6' : color.light;
+    ctx.lineWidth = 1.25;
+    ctx.stroke(potatoShape);
+  }
+  ctx.restore();
+}
+
+function drawGlucose(g, x, y) {
+  const { ctx } = g;
+  const beads = [[0, -7], [12, -3.5], [12, 3.5], [0, 7], [-12, 3.5], [-12, -3.5]];
+  ctx.beginPath();
+  ctx.moveTo(x, y - 7);
+  for (const [dx, dy] of beads.slice(1)) ctx.lineTo(x + dx, y + dy);
+  ctx.closePath();
+  ctx.strokeStyle = '#9a614d';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.strokeStyle = '#ffd787';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  for (const [dx, dy] of beads) {
+    g.rect(x + dx - 4, y + dy - 2, 8, 4, '#3d776d');
+    g.rect(x + dx - 3, y + dy - 1, 6, 2, '#a9ebe1');
+  }
+}
+
+function createVoiceKeys() {
+  const sources = ['po', 'do', 'dang'].map(word =>
+    new URL(`../assets/sound/rhythm-${word}.mp3`, import.meta.url));
+  const clips = sources.map(url => {
+    const audio = new Audio(url);
+    audio.preload = 'auto';
+    return audio;
+  });
+  const AudioContext = globalThis.AudioContext || globalThis.webkitAudioContext;
+  const decoded = [];
+  let context;
+
+  function unlock() {
+    if (!AudioContext) return;
+    if (!context) {
+      context = new AudioContext();
+      for (const [lane, url] of sources.entries()) {
+        fetch(url).then(response => {
+          if (!response.ok) throw new Error('Voice sample unavailable');
+          return response.arrayBuffer();
+        }).then(bytes => context.decodeAudioData(bytes)).then(buffer => {
+          decoded[lane] = buffer;
+        }).catch(() => { /* The media element can play the original clip. */ });
+      }
+    }
+    if (context.state === 'suspended' || context.state === 'interrupted') {
+      context.resume().catch(() => {});
+    }
+  }
+
+  return {
+    unlock,
+    play(lane) {
+      if (context?.state === 'running' && decoded[lane]) {
+        const source = context.createBufferSource();
+        source.buffer = decoded[lane];
+        source.connect(context.destination);
+        source.start();
+        return;
+      }
+      const clip = clips[lane];
+      clip.currentTime = 0;
+      clip.play().catch(() => {});
+    },
+  };
 }
 
 function createTransport() {
   const audio = new Audio(new URL('../assets/sound/body-groove.mp3', import.meta.url));
   audio.preload = 'auto';
-  audio.volume = 0.7;
+  audio.volume = 0.43;
   let playbackId = 0;
   let live = false;
   let audioActive = false;
@@ -90,6 +181,7 @@ function createTransport() {
 
 export function createRhythm(api, data) {
   const track = createTransport();
+  const voiceKeys = sharedVoiceKeys ??= createVoiceKeys();
   let mode = 'ready';
   let elapsed = 0;
   let notes = [];
@@ -113,8 +205,9 @@ export function createRhythm(api, data) {
     notes = CHART.map(note => ({ ...note, judged: false }));
     api.rhythmMode(mode);
     api.rhythmFeedback(-1);
-    api.status('전분이 선에 닿으면 해당 건반을 눌러요.');
+    api.status('근육에 포도당 ' + CLEAR_HITS + '개를 보내요.');
     api.beginTiming();
+    voiceKeys.unlock();
     track.start();
   }
 
@@ -129,7 +222,7 @@ export function createRhythm(api, data) {
     hits++;
     combo++;
     bestCombo = Math.max(bestCombo, combo);
-    flights.push({ lane: note.lane, time: elapsed, exact });
+    flights.push({ lane: note.lane, time: elapsed });
     feedbackUntil = elapsed + .42;
     api.rhythmFeedback(note.lane, exact ? 'perfect' : 'good');
     api.status('포도당으로 변했어요! 근육으로 이동 중.');
@@ -137,6 +230,7 @@ export function createRhythm(api, data) {
 
   function hitLane(lane) {
     if (mode !== 'running') return;
+    voiceKeys.play(lane);
     elapsed = track.position();
     for (let i = next; i < notes.length && notes[i].time <= elapsed + HIT_WINDOW; i++) {
       const note = notes[i];
@@ -149,17 +243,18 @@ export function createRhythm(api, data) {
 
   function draw(g, celebration = 0) {
     g.background(data.art);
-    g.rect(0, 0, 640, 360, '#452c4c8c');
-    g.rect(BOARD_X - 5, 43, LANE_WIDTH * 3 + 10, 260, '#403049');
     for (let i = 0; i < 3; i++) {
-      const x = BOARD_X + i * LANE_WIDTH;
-      g.rect(x + 1, 49, LANE_WIDTH - 2, 248, i === 1 ? '#59425e' : '#584055');
-      g.rect(x + 1, 49, LANE_WIDTH - 2, 4, palette[i]);
+      const x = laneX(i);
+      for (let y = NOTE_TOP + 8; y < 290; y += 7) {
+        g.rect(x - 1, y, 2, 2.5, '#fff2df88');
+      }
+      const aligned = flights.some(flight => flight.lane === i && elapsed - flight.time < TRANSFORM_TIME);
+      drawPotato(g, x, HIT_Y, i, aligned, aligned);
     }
 
-    g.text('포도당 ' + delivered + ' / ' + CHART.length, BOARD_X, 30, { size: 21, color: '#fff1d2' });
-    g.text(CLEAR_HITS + '개 전달하면 통과', 536, 29, { size: 17, align: 'right', color: '#fff1d2' });
-    if (combo > 1) g.text(combo + ' 콤보', 625, 82, { size: 18, align: 'right', color: '#fce8a3' });
+    g.rect(16, 13, 120, 21, '#70334dd9');
+    g.text('포도당 ' + delivered + '개', 76, 27, { size: 15, align: 'center', color: '#fff3de' });
+    if (combo > 1) g.text(combo + ' 콤보', 618, 27, { size: 15, align: 'right', color: '#662e49' });
 
     if (mode === 'running') {
       for (let i = next; i < notes.length; i++) {
@@ -168,43 +263,43 @@ export function createRhythm(api, data) {
         if (remaining > TRAVEL) break;
         if (note.judged || remaining < -HIT_WINDOW) continue;
         const y = HIT_Y - (HIT_Y - NOTE_TOP) * (remaining / TRAVEL);
-        drawStarch(g, laneX(note.lane), y, note.lane);
+        drawPotato(g, laneX(note.lane), y, note.lane, true);
       }
     } else if (mode === 'ready') {
-      drawStarch(g, laneX(1), 94, 1);
-      g.text('감자 전분', laneX(1), 128, { size: 20, align: 'center', color: '#fff8df' });
+      drawPotato(g, laneX(0), 147, 0, true);
+      drawPotato(g, laneX(1), 107, 1, true);
+      drawPotato(g, laneX(2), 70, 2, true);
     }
 
     for (let i = 0; i < 3; i++) {
-      const x = BOARD_X + i * LANE_WIDTH;
-      g.rect(x + 1, HIT_Y - 2, LANE_WIDTH - 2, 4, palette[i]);
-    }
-    g.text('근육', 69, 325, { size: 19, align: 'center', color: '#ffe6e8' });
-    for (let i = 0; i < 3; i++) {
-      const x = laneX(i);
       const pulsing = pulses.some(pulse => pulse.lane === i);
-      if (pulsing || celebration) g.rect(x - 58, MUSCLE_Y - 17, 116, 34, '#ffce8490');
-      g.prop('lunchProps', 'muscle', x - 53, MUSCLE_Y - 20, 106, 40);
+      if (pulsing || celebration) {
+        const x = laneX(i);
+        g.rect(x - 24, MUSCLE_Y - 2, 48, 4, '#ffd59dbb');
+        g.rect(x - 8, MUSCLE_Y - 4, 16, 8, '#fff4c5');
+      }
     }
 
     for (const flight of flights) {
       const age = elapsed - flight.time;
       const x = laneX(flight.lane);
-      if (age < .24) {
-        const y = HIT_Y - 20 + 5 * age / .24;
-        g.text(flight.exact ? '퍼펙트!' : '좋아요!', x, y - 23, { size: 18, align: 'center', color: '#fff0a5' });
-        g.prop('lunchProps', 'glucose', x - 17, y - 15, 34, 30);
+      if (age < TRANSFORM_TIME) {
+        g.rect(x - 42, HIT_Y - 12, 6, 3, '#fff7d7');
+        g.rect(x + 39, HIT_Y + 5, 6, 3, '#fff7d7');
       } else {
-        const travel = clamp((age - .24) / (DELIVERY_TIME - .24), 0, 1);
-        const y = 277 + (MUSCLE_Y - 277) * travel;
-        g.rect(x - 3, y - 20, 6, 22, '#fff0a7');
-        g.prop('lunchProps', 'glucose', x - 15, y - 14, 30, 28);
+        const progress = clamp((age - TRANSFORM_TIME) / (DELIVERY_TIME - TRANSFORM_TIME), 0, 1);
+        const y = HIT_Y + (MUSCLE_Y - HIT_Y) * progress;
+        if (y > HIT_Y + 25) {
+          g.rect(x - 2, y - 16, 4, 2, '#ffe2a6');
+          g.rect(x - 3, y - 10, 6, 3, '#fff3c9');
+        }
+        drawGlucose(g, x, y);
       }
     }
   }
 
-  api.action('음악 시작', '휴대폰은 건반 터치 · PC는 A / S / D');
-  api.status('감자 전분을 포도당으로 바꿔 근육에 보내요.');
+  api.action('음악 시작', '');
+  api.status('포도당을 근육에 ' + CLEAR_HITS + '개 보내면 통과예요.');
   return {
     draw,
     finishSeconds: 0.85,
@@ -214,7 +309,11 @@ export function createRhythm(api, data) {
     },
     hitLane,
     pause() { track.pause(); },
-    resume() { if (mode === 'running') track.resume(); },
+    resume() {
+      if (mode !== 'running') return;
+      voiceKeys.unlock();
+      track.resume();
+    },
     key(_key, code, repeat) {
       if (!Object.hasOwn(keyboards, code)) return false;
       if (!repeat) hitLane(keyboards[code]);

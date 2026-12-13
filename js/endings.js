@@ -1,4 +1,4 @@
-import { createRhythm } from './rhythm.js?v=6';
+import { createRhythm } from './rhythm.js?v=7';
 
 const BODY = '07a-body';
 const WASTE = '07b-waste';

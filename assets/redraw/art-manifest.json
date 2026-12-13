@@ -47,6 +47,12 @@
       "height": 540,
       "label": "몸속 에너지 구간"
     },
+    "07a-digestion-rhythm": {
+      "image": "assets/redraw/backgrounds/digestion-rhythm.webp",
+      "width": 720,
+      "height": 900,
+      "label": "위와 장, 혈관과 근육의 단면"
+    },
     "07b-waste": {
       "image": "assets/redraw/backgrounds/07b-waste.png",
       "width": 960,

@@ -1,7 +1,7 @@
-import { drawCard, drawTitle, graphics, icon, loadGame } from "./art.js?v=6";
+import { drawCard, drawTitle, graphics, icon, loadGame } from "./art.js?v=7";
 import { createEarly } from "./early.js?v=3";
 import { createMiddle, drawChoice, middleStory, prepareTrayLineup } from "./middle.js?v=6";
-import { createEndings, endingStory } from "./endings.js?v=6";
+import { createEndings, endingStory } from "./endings.js?v=7";
 
 const byId = (id) => document.getElementById(id);
 const ui = {
@@ -118,6 +118,8 @@ function run(assets) {
       next.name === "cutscene" && next.story.keepBoard;
     ui.app.dataset.state = next.name;
     const visual = next.name === "paused" ? suspended : next;
+    ui.app.dataset.bodyVisual = String(current?.id === "body" &&
+      (visual.name === "playing" || Boolean(visual.story?.bodyVisual)));
     ui.app.dataset.boardVisual = String(
       (visual.name === "playing" && boardStages.has(current?.id)) ||
       Boolean(visual.story?.keepBoard),
@@ -247,6 +249,7 @@ function run(assets) {
       draw: (surface, time) => scene.outcome(surface, time),
       caption: () => ui.status.textContent,
       keepBoard: boardStages.has(stage.id),
+      bodyVisual: stage.id === "body",
     }, () => advance(stage));
   }
 
