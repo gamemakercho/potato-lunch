@@ -1,6 +1,6 @@
-import { drawCard, drawTitle, graphics, icon, loadGame } from "./art.js?v=4";
+import { drawCard, drawTitle, graphics, icon, loadGame } from "./art.js?v=5";
 import { createEarly } from "./early.js?v=3";
-import { createMiddle, drawChoice, middleStory, prepareTrayLineup } from "./middle.js?v=4";
+import { createMiddle, drawChoice, middleStory, prepareTrayLineup } from "./middle.js?v=5";
 import { createEndings, endingStory } from "./endings.js?v=3";
 
 const byId = (id) => document.getElementById(id);

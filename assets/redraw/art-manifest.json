@@ -608,7 +608,7 @@
       }
     },
     "jumpWalkers": {
-      "image": "assets/redraw/jump-tray-lineup.webp",
+      "image": "assets/redraw/jump-tray-lineup-v2.webp",
       "frames": {
         "student_mint": {
           "content": {
@@ -738,21 +738,43 @@
         },
         "kanu": {
           "content": {
-            "x": 710,
-            "y": 241,
-            "w": 116,
-            "h": 191
+            "x": 0,
+            "y": 444,
+            "w": 174,
+            "h": 206
           },
           "tray": {
-            "left": 7,
-            "right": 110,
-            "y": 37
+            "left": 28.119437193607943,
+            "right": 145.88056280639205,
+            "y": 35
           },
           "feet": {
-            "x": 55,
-            "y": 188
+            "x": 85,
+            "y": 202
           },
-          "bodyHeight": 139
+          "bodyHeight": 146,
+          "walkFrames": [
+            "kanu",
+            "kanu_feet_together",
+            "kanu_other_step",
+            "kanu_feet_together"
+          ]
+        },
+        "kanu_feet_together": {
+          "content": {
+            "x": 174,
+            "y": 444,
+            "w": 174,
+            "h": 206
+          }
+        },
+        "kanu_other_step": {
+          "content": {
+            "x": 348,
+            "y": 444,
+            "w": 174,
+            "h": 206
+          }
         }
       }
     }

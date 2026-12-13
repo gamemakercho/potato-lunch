@@ -267,18 +267,18 @@ const WALKERS = [
 
 export function prepareTrayLineup(frames) {
   return WALKERS.map(id => {
-    const { content, tray, feet, bodyHeight } = frames[id];
-    const height = id === 'kanu' ? 123 : WALKER_HEIGHT;
+    const { content, tray, feet, bodyHeight, walkFrames } = frames[id];
+    const height = id === 'kanu' ? 113 : WALKER_HEIGHT;
     const scale = height / bodyHeight;
     return {
-      id, content, tray, feet, scale,
+      id, content, tray, feet, scale, walkFrames,
       anchorX: (tray.left + tray.right) / 2,
       halfWidth: (tray.right - tray.left) * scale / (2 * JUMP_PROJECTION),
     };
   });
 }
 
-function drawTrayBearer(g, actor, x, y, zoom = 1) {
+function drawTrayBearer(g, actor, x, y, zoom = 1, time = 0) {
   const { content, anchorX, tray, feet } = actor;
   const scale = actor.scale * zoom;
   const left = x - anchorX * scale;
@@ -286,7 +286,8 @@ function drawTrayBearer(g, actor, x, y, zoom = 1) {
   const feetX = left + feet.x * scale;
   const feetY = top + feet.y * scale;
   g.rect(feetX - 24 * zoom, feetY, 48 * zoom, 4, '#426c635e');
-  g.prop('jumpWalkers', actor.id, left, top, content.w * scale, content.h * scale);
+  const pose = actor.walkFrames?.[Math.floor(time * 8) % actor.walkFrames.length] ?? actor.id;
+  g.prop('jumpWalkers', pose, left, top, content.w * scale, content.h * scale);
 }
 
 function softSpark(g, x, y, size, color) {
@@ -308,10 +309,11 @@ function drawTrayJump(g, data, lineup, state) {
   cafeteria(g, state.camera);
   const offset = (state.doneTime ?? 0) * data.baseSpeed;
   const screen = x => 143 + (x - state.camera + offset - 143) * JUMP_PROJECTION;
+  const stepTime = state.reduced ? 0 : state.time + (state.doneTime ?? 0);
   for (let tray = state.centers.length - 1; tray >= 0; tray--) {
     const x = screen(state.centers[tray]);
     if (x < -100 || x > 780) continue;
-    drawTrayBearer(g, lineup[tray], x, state.surfaces[tray]);
+    drawTrayBearer(g, lineup[tray], x, state.surfaces[tray], 1, stepTime);
   }
   const next = state.index + 1;
   g.rect(13, 13, 102, 31, '#2e473ae8');
@@ -384,7 +386,7 @@ function createTrayJump(api, data, lineup) {
   let onTarget = false;
   const jumpPower = () => lerp(data.verticalSpeed[0], data.verticalSpeed[1], charge / data.maxHoldSeconds);
   const jumpHint = () => {
-    if (lineup[index + 1]?.id === 'kanu') return '마지막은 까누! 머리 위 식판까지 뛰어요.';
+    if (lineup[index + 1]?.id === 'kanu') return '마지막은 까누! 머리에 얹은 식판까지 뛰어요.';
     const distance = data.gaps[index];
     return distance > 138 ? '다음 식판은 멀어요. 조금 더 길게 눌러요.' : '다음 식판은 가까워요. 짧게 눌러요.';
   };
@@ -421,7 +423,7 @@ function createTrayJump(api, data, lineup) {
     mode = 'ground';
     landed = 0.23;
     if (index === centers.length - 1) {
-      api.status('까누가 든 마지막 식판에 착지!');
+      api.status('까누의 마지막 식판에 착지!');
       api.setMeter(1);
       api.finish();
     } else {
@@ -550,7 +552,7 @@ export function drawChoice(g, lineup, time = 0) {
   cafeteria(g);
   const x = 327;
   const y = 151;
-  drawTrayBearer(g, lineup.at(-1), x, y, 1.38);
+  drawTrayBearer(g, lineup.at(-1), x, y, 1.38, time);
   const offset = Math.sin(time * 3) * 3;
   softSpark(g, x - 74, y - 48 + offset, 5, p.lemon);
   softSpark(g, x + 76, y - 35 - offset, 4, p.milk);
