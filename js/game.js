@@ -1,7 +1,7 @@
 import { drawCard, drawTitle, graphics, icon, loadGame } from "./art.js?v=7";
 import { createEarly } from "./early.js?v=3";
 import { createMiddle, drawChoice, middleStory, prepareTrayLineup } from "./middle.js?v=6";
-import { createEndings, endingStory } from "./endings.js?v=7";
+import { createEndings, endingStory } from "./endings.js?v=8";
 
 const byId = (id) => document.getElementById(id);
 const ui = {

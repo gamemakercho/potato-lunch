@@ -26,7 +26,8 @@ let sharedVoiceKeys;
 
 export const CHART = [
   [0, 1], [2, 1], [4, 0], [6, 2], [8, 1], [10, 0], [12, 1],
-  [14, 2], [16, 1], [18, 2], [20, 0], [23, 1], [26, 0], [30, 2],
+  [14, 2], [16, 1], [18, 2], [20, 0],
+  [24, 0], [27, 1], [30, 2], // 포 → 도 → 당
 ].map(([beat, lane]) => ({ time: INTRO + beat * BEAT, lane }));
 
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
@@ -81,7 +82,7 @@ function drawGlucose(g, x, y) {
 
 function createVoiceKeys() {
   const sources = ['po', 'do', 'dang'].map(word =>
-    new URL(`../assets/sound/rhythm-${word}.mp3`, import.meta.url));
+    new URL(`../assets/sound/rhythm-${word}.mp3?v=8`, import.meta.url));
   const clips = sources.map(url => {
     const audio = new Audio(url);
     audio.preload = 'auto';
@@ -129,7 +130,7 @@ function createVoiceKeys() {
 function createTransport() {
   const audio = new Audio(new URL('../assets/sound/body-groove.mp3', import.meta.url));
   audio.preload = 'auto';
-  audio.volume = 0.43;
+  audio.volume = 0.36;
   let playbackId = 0;
   let live = false;
   let audioActive = false;
