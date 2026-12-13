@@ -19,12 +19,14 @@ function tilePoint(key, cols) {
 
 export function roadLayout(data, routeIndex, flipVertically) {
   const { cols, rows, bits, baseMasks } = data;
-  const route = data.routes[routeIndex].map(key => {
+  const template = data.routes[routeIndex];
+  const route = template.path.map(key => {
     const { row, col } = tilePoint(key, cols);
     return { row: flipVertically ? rows - 1 - row : row, col };
   });
-  const types = Array.from({ length: rows }, () => Array(cols));
-  const turns = Array.from({ length: rows }, () => Array(cols));
+  const rowsInOrder = flipVertically ? template.tiles.slice().reverse() : template.tiles;
+  const types = rowsInOrder.map(row => [...row]);
+  const turns = types.map(row => row.map(type => Math.floor(Math.random() * (type === 'I' ? 2 : 4))));
   const directionTo = (from, to) => ROAD_DIRECTIONS.find(({ dr, dc }) =>
     from.row + dr === to.row && from.col + dc === to.col).side;
   const corners = [];
@@ -35,7 +37,6 @@ export function roadLayout(data, routeIndex, flipVertically) {
     const mask = bits[entrance] | bits[exit];
     const type = mask === 5 || mask === 10 ? 'I' : 'C';
     if (type === 'C') corners.push(cell);
-    types[cell.row][cell.col] = type;
     let rotation = 0;
     const base = baseMasks[type];
     while ((((base << rotation) | (base >>> (4 - rotation))) & 15) !== mask) rotation++;
@@ -62,7 +63,7 @@ let previous = null;
 let bag = [];
 
 export function chooseRoadLayout(data) {
-  const storageKey = 'potato-lunch:last-road';
+  const storageKey = 'potato-lunch:last-road-v3';
   if (previous === null) {
     try {
       const saved = sessionStorage.getItem(storageKey);

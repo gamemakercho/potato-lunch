@@ -1,6 +1,6 @@
 {
   "title": "감자, 급식 갑니다!",
-  "courseId": "mihyang-02",
+  "courseId": "mihyang-03",
   "commonOrder": ["crane", "roads", "truck", "sort", "serve", "trayJump"],
   "routes": ["body", "waste"],
   "stages": {
@@ -24,16 +24,16 @@
       "bits": {"N": 1, "E": 2, "S": 4, "W": 8},
       "baseMasks": {"I": 10, "C": 3},
       "routes": [
-        [0, 1, 2, 3, 7, 6, 10, 9, 5, 4, 8, 12, 13, 14, 15, 11],
-        [0, 1, 2, 3, 7, 6, 5, 4, 8, 12, 13, 9, 10, 14, 15, 11],
-        [0, 1, 2, 6, 10, 9, 5, 4, 8, 12, 13, 14, 15, 11, 7, 3],
-        [0, 1, 2, 6, 5, 4, 8, 12, 13, 9, 10, 14, 15, 11, 7, 3],
-        [0, 4, 5, 1, 2, 3, 7, 6, 10, 9, 8, 12, 13, 14, 15, 11],
-        [0, 4, 5, 1, 2, 6, 10, 9, 8, 12, 13, 14, 15, 11, 7, 3],
-        [0, 4, 8, 12, 13, 9, 5, 1, 2, 3, 7, 6, 10, 14, 15, 11],
-        [0, 4, 8, 12, 13, 9, 5, 1, 2, 6, 10, 14, 15, 11, 7, 3]
+        {"tiles":["CIIC","CCCI","CCII","CCCC"],"path":[4,8,9,13,14,10,6,7]},
+        {"tiles":["CCCC","CICC","ICCI","CIIC"],"path":[4,0,1,5,9,10,6,7,3]},
+        {"tiles":["CCIC","CICC","ICCI","CICC"],"path":[4,0,1,5,9,10,6,7,11,15]},
+        {"tiles":["CCCI","IICC","CCCI","CICC"],"path":[8,4,0,1,5,9,10,14,15,11,7]},
+        {"tiles":["ICIC","CCCI","CCCC","ICIC"],"path":[0,1,5,6,10,11,7,3]},
+        {"tiles":["ICIC","CCCI","CCCI","ICCC"],"path":[12,13,9,10,14,15,11,7,3]},
+        {"tiles":["CCCC","ICCI","CICC","CICI"],"path":[8,4,0,1,5,6,2,3,7,11]},
+        {"tiles":["ICIC","CCCI","CICC","CCCI"],"path":[8,4,5,1,2,3,7,11,10,14,15]}
       ],
-      "instruction": "길 조각을 눌러 학교까지 연결해"
+      "instruction": "길 조각을 돌려 농장부터 미향중까지 이어 봐요."
     },
     "truck": {
       "title": "트럭 드리프트",
@@ -65,24 +65,21 @@
       "art": "06-tray-jump",
       "baseSpeed": 55,
       "firstX": 88,
-      "surfaceY": [267, 247, 215],
-      "gaps": [112, 152],
-      "gapSwing": [8, 12],
+      "surfaceY": [266, 246, 222, 247, 253, 222, 243, 219],
+      "gaps": [110, 150, 119, 156, 142, 125, 153],
+      "gapSwing": [7, 9, 8, 9, 8, 7, 10],
       "halfSurfaceWidth": 39,
+      "kanuHalfSurfaceWidth": 31,
       "forwardSpeed": 280,
       "gravity": 1250,
-      "verticalSpeed": [290, 460],
+      "verticalSpeed": [260, 475],
       "maxHoldSeconds": 0.65,
       "instruction": "누르면 몸을 모으고, 떼면 다음 식판으로"
     },
     "body": {
-      "title": "몸속 에너지",
+      "title": "몸속 리듬 택배",
       "art": "07a-body",
-      "targetOrder": [1, 0, 2],
-      "laneYs": [99, 180, 259],
-      "hitTolerance": 22,
-      "flightSeconds": 0.33,
-      "instruction": "위아래로 맞추고 손을 떼어 포도당 보내기"
+      "instruction": "박자가 닿을 때 화살표 방향으로 스와이프해요."
     },
     "waste": {
       "title": "잔반 굴리기",

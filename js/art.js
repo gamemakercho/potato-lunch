@@ -19,15 +19,15 @@ async function readImage(url) {
 
 export async function loadGame() {
   const [levels, education, catalog, redraw] = await Promise.all([
-    readJson(new URL("content/levels.json?v=2", project)),
-    readJson(new URL("content/education.json", project)),
+    readJson(new URL("content/levels.json?v=3", project)),
+    readJson(new URL("content/education.json?v=3", project)),
     readJson(new URL("catalog.json", atlasRoot)),
-    readJson(new URL("assets/redraw/art-manifest.json?v=2", project)),
+    readJson(new URL("assets/redraw/art-manifest.json?v=3", project)),
   ]);
   const imagesByPath = async (entries, refresh = false) => Object.fromEntries(await Promise.all(
     Object.entries(entries).map(async ([id, { image }]) => {
       const url = new URL(image, project);
-      if (refresh) url.searchParams.set("v", "2");
+      if (refresh) url.searchParams.set("v", "3");
       return [id, await readImage(url)];
     })
   ));
@@ -98,6 +98,19 @@ export function graphics(canvas, assets) {
     background(id, pan = 0) {
       const pad = Math.abs(pan);
       ctx.drawImage(assets.backgrounds[id], -pad + pan, 0, WIDTH + 2 * pad, HEIGHT);
+    },
+    repeatBackground(id, offset) {
+      const tile = Math.floor(offset / WIDTH);
+      const shift = offset - tile * WIDTH;
+      for (let i = 0; i < 2; i++) {
+        const x = Math.round(i * WIDTH - shift);
+        const flipped = (tile + i) % 2 !== 0;
+        ctx.save();
+        ctx.translate(x + (flipped ? WIDTH : 0), 0);
+        if (flipped) ctx.scale(-1, 1);
+        ctx.drawImage(assets.backgrounds[id], 0, 0, WIDTH, HEIGHT);
+        ctx.restore();
+      }
     },
     prop(atlas, name, x, y, width, height) {
       const { x: u, y: v, w, h } = assets.redraw.atlases[atlas].frames[name].content;

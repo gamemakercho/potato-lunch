@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f8edcb">
   <meta name="description" content="미향중 급식실로 달려가는 감자 한 알의 모바일 아케이드 게임.">
   <title>감자, 급식 갑니다!</title>
-  <link rel="stylesheet" href="./style.css?v=2">
-  <script type="module" src="./js/game.js?v=2"></script>
+  <link rel="stylesheet" href="./style.css?v=3">
+  <script type="module" src="./js/game.js?v=3"></script>
 </head>
 <body>
   <main id="app" data-state="title">
@@ -71,11 +71,13 @@
           <h2 id="ending-title"></h2>
           <p id="ending-copy"></p>
           <dl class="scores">
-            <div><dt>공통 기록</dt><dd id="common-score"></dd></div>
-            <div><dt>엔딩 구간 기록</dt><dd id="route-score"></dd></div>
-            <div class="total"><dt>전체 기록</dt><dd id="total-score"></dd></div>
-            <div><dt>이 엔딩 최고 기록</dt><dd id="best-score"></dd></div>
+            <div id="common-row"><dt>공통 기록</dt><dd id="common-score"></dd></div>
+            <div><dt id="route-score-label">엔딩 구간 기록</dt><dd id="route-score"></dd></div>
+            <div class="total" id="total-row"><dt>전체 기록</dt><dd id="total-score"></dd></div>
+            <div id="best-row"><dt>이 엔딩 최고 기록</dt><dd id="best-score"></dd></div>
           </dl>
+          <p id="rhythm-result" class="rhythm-result" hidden></p>
+          <button id="other-ending" class="button alternate" type="button"></button>
           <button id="restart" class="button primary" type="button">처음부터 다시</button>
           <details id="learning">
             <summary>배운 내용</summary>

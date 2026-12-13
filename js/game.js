@@ -1,7 +1,7 @@
-import { drawCard, drawTitle, graphics, icon, loadGame } from "./art.js?v=2";
-import { createEarly } from "./early.js?v=2";
-import { createMiddle, drawChoice, middleStory } from "./middle.js?v=2";
-import { createEndings, endingStory } from "./endings.js?v=2";
+import { drawCard, drawTitle, graphics, icon, loadGame } from "./art.js?v=3";
+import { createEarly } from "./early.js?v=3";
+import { createMiddle, drawChoice, middleStory } from "./middle.js?v=3";
+import { createEndings, endingStory } from "./endings.js?v=3";
 
 const byId = (id) => document.getElementById(id);
 const ui = {
@@ -39,6 +39,8 @@ function run(assets) {
   let suspended = null;
   let current = null;
   let route = null;
+  let practice = false;
+  let practiceTime = 0;
   let actionAllowed = true;
   let input = null;
   let clockValue = "";
@@ -70,7 +72,7 @@ function run(assets) {
   }
 
   function updateClock(now) {
-    const past = Array.from(scores.values()).reduce((sum, time) => sum + time, 0);
+    const past = practice ? practiceTime : Array.from(scores.values()).reduce((sum, time) => sum + time, 0);
     const active = current && !current.finished ? current.accumulated + (
       current.activeSince === null ? 0 : Math.max(0, now - current.activeSince)
     ) : 0;
@@ -101,12 +103,19 @@ function run(assets) {
     if (ui.overlay.inert) ui.overlay.setAttribute("inert", "");
     else ui.overlay.removeAttribute("inert");
     ui.action.disabled = !active || !actionAllowed;
-    ui.action.hidden = Boolean(board);
+    const rhythmActive = current?.id === "body" && ui.app.dataset.rhythmMode === "running";
+    ui.action.hidden = Boolean(board || rhythmActive);
+    const canvasInput = active && rhythmActive;
+    ui.canvas.tabIndex = canvasInput ? 0 : -1;
+    ui.canvas.setAttribute("aria-hidden", String(!canvasInput));
+    if (canvasInput) ui.canvas.setAttribute("aria-label", "몸속 리듬 스와이프 화면");
+    else ui.canvas.removeAttribute("aria-label");
   }
 
   function show(next, focusTarget) {
     state = next;
-    const showStage = next.name === "playing" || next.name === "paused" && Boolean(current);
+    const showStage = next.name === "playing" || next.name === "paused" && Boolean(current) ||
+      next.name === "cutscene" && next.story.keepBoard;
     ui.app.dataset.state = next.name;
     const visual = next.name === "paused" ? suspended : next;
     ui.app.dataset.boardVisual = String(
@@ -140,7 +149,10 @@ function run(assets) {
 
   function startPlay(now) {
     state.phase = "active";
-    current.activeSince = now;
+    if (current.id !== "body") {
+      current.timingStarted = true;
+      current.activeSince = now;
+    }
     ui.message.hidden = true;
     updateInputAvailability();
     if (boardStages.has(current.id)) focus(ui.overlay.querySelector("button"));
@@ -151,6 +163,8 @@ function run(assets) {
     clearInput();
     scores.clear();
     route = null;
+    practice = false;
+    practiceTime = 0;
     suspended = null;
     window.scrollTo(0, 0);
     beginStage(levels.commonOrder[0]);
@@ -163,7 +177,7 @@ function run(assets) {
     const index = levels.commonOrder.indexOf(id);
     const stage = {
       id, index: index >= 0 ? index : lastIndex, scene: null,
-      accumulated: 0, activeSince: null, finished: false,
+      accumulated: 0, activeSince: null, timingStarted: false, finished: false,
     };
     current = stage;
     actionAllowed = true;
@@ -175,12 +189,26 @@ function run(assets) {
     ui.hint.textContent = "스페이스바로도 조작할 수 있어요";
     ui.hint.hidden = boardStages.has(id);
     ui.app.dataset.stage = id;
+    delete ui.app.dataset.rhythmMode;
 
     const api = {
       overlay: ui.overlay,
       get reducedMotion() { return motionQuery.matches; },
       finish() { finishStage(stage); },
       status: setStatus,
+      beginTiming() {
+        if (!stage.timingStarted) {
+          stage.timingStarted = true;
+          stage.activeSince = performance.now();
+        }
+      },
+      rhythmMode(mode) {
+        ui.app.dataset.rhythmMode = mode;
+        updateInputAvailability();
+        if (mode === "running") focus(ui.canvas);
+        if (mode === "retry") focus(ui.action);
+      },
+      rhythmResult(stats) { stage.rhythmStats = stats; },
       action(label, hint) {
         byId("action-label").textContent = label;
         if (hint !== undefined) ui.hint.textContent = hint;
@@ -204,7 +232,8 @@ function run(assets) {
     if (stage !== current || stage.finished || state.name !== "playing" || state.phase !== "active") return;
     stopClock();
     stage.finished = true;
-    scores.set(stage.id, stage.accumulated);
+    if (practice) practiceTime = stage.accumulated;
+    else scores.set(stage.id, stage.accumulated);
     clearInput();
     const { scene } = stage;
     if (!scene.outcome || !scene.finishSeconds) {
@@ -222,7 +251,7 @@ function run(assets) {
   function advance(stage) {
     ui.overlay.replaceChildren();
     if (stage.index === lastIndex) {
-      showResults(stage.id);
+      showResults(stage.id, stage.rhythmStats);
       return;
     }
     const next = levels.commonOrder[stage.index + 1];
@@ -260,7 +289,15 @@ function run(assets) {
 
   function choose(id) {
     if (state.name !== "choice" || !levels.routes.includes(id)) return;
+    startEnding(id);
+  }
+
+  function startEnding(id, asPractice = false) {
+    practice = asPractice;
+    practiceTime = 0;
     route = id;
+    ui.overlay.replaceChildren();
+    window.scrollTo(0, 0);
     showCard("fork", id, () => playStory(endingStory(id), () => beginStage(id)));
   }
 
@@ -273,30 +310,47 @@ function run(assets) {
     }
   }
 
-  function showResults(id) {
+  function showResults(id, rhythmStats) {
     const ending = education.endings[id];
-    const common = levels.commonOrder.reduce((sum, stage) => sum + scores.get(stage), 0);
-    const endingTime = scores.get(id);
-    const total = common + endingTime;
-    const key = `potato-lunch:${levels.courseId}:${id}`;
-    const previous = readBest(key);
-    const best = previous === null ? total : Math.min(total, previous);
-    if (best !== previous) {
-      try { localStorage.setItem(key, String(best)); } catch { /* The on-screen record still works. */ }
-    }
     byId("ending-title").textContent = ending.title;
     byId("ending-copy").textContent = ending.text;
-    byId("common-score").textContent = formatTime(common);
-    const displayedSplit = (Math.floor(total / 10) - Math.floor(common / 10)) * 10;
-    byId("route-score").textContent = formatTime(displayedSplit);
-    byId("total-score").textContent = formatTime(total);
-    byId("best-score").textContent = formatTime(best);
+    byId("common-row").hidden = practice;
+    byId("total-row").hidden = practice;
+    byId("best-row").hidden = practice;
+    byId("route-score-label").textContent = practice ? "체험 기록" : "엔딩 구간 기록";
+    if (practice) {
+      byId("route-score").textContent = formatTime(practiceTime);
+    } else {
+      const common = levels.commonOrder.reduce((sum, stage) => sum + scores.get(stage), 0);
+      const endingTime = scores.get(id);
+      const total = common + endingTime;
+      const key = `potato-lunch:${levels.courseId}:${id}`;
+      const previous = readBest(key);
+      const best = previous === null ? total : Math.min(total, previous);
+      if (best !== previous) {
+        try { localStorage.setItem(key, String(best)); } catch { /* The current record still works. */ }
+      }
+      byId("common-score").textContent = formatTime(common);
+      const displayedSplit = (Math.floor(total / 10) - Math.floor(common / 10)) * 10;
+      byId("route-score").textContent = formatTime(displayedSplit);
+      byId("total-score").textContent = formatTime(total);
+      byId("best-score").textContent = formatTime(best);
+    }
+    const rhythmResult = byId("rhythm-result");
+    rhythmResult.hidden = !rhythmStats;
+    if (rhythmStats) {
+      const { hits, perfect, bestCombo, total } = rhythmStats;
+      rhythmResult.textContent = `박자 ${hits}/${total} · 퍼펙트 ${perfect} · 최고 ${bestCombo}콤보`;
+    }
+    const other = byId("other-ending");
+    other.textContent = id === "body" ? "잔반 굴리기 체험하기" : "몸속 리듬 택배 체험하기";
     byId("learning").open = false;
     const cards = education.cards.filter((card) => card.after !== "fork" || card.before === id);
     byId("learning-copy").replaceChildren(...[...cards, ending].map(learningEntry));
     current = null;
     delete ui.app.dataset.stage;
-    show({ name: "results" }, byId("restart"));
+    delete ui.app.dataset.rhythmMode;
+    show({ name: "results" }, other);
   }
 
   function learningEntry(item) {
@@ -333,6 +387,8 @@ function run(assets) {
       x: (event.clientX - box.left) * 640 / box.width,
       y: (event.clientY - box.top) * 360 / box.height,
       source: "canvas",
+      clientX: event.clientX,
+      clientY: event.clientY,
     };
   }
 
@@ -393,7 +449,7 @@ function run(assets) {
       input = { id: "space" };
       ui.action.dataset.held = "true";
       current.scene.press?.(keyPoint);
-    } else if (current.scene.key?.(event.key)) {
+    } else if (current.scene.key?.(event.key, event.code, event.repeat)) {
       event.preventDefault();
     }
   });
@@ -413,6 +469,7 @@ function run(assets) {
     if (state.name === "paused" || state.name === "title" || state.name === "results") return;
     if (!automatic && !["playing", "cutscene"].includes(state.name)) return;
     suspended = state;
+    current?.scene?.pause?.();
     stopClock();
     clearInput();
     show({ name: "paused" }, byId("resume"));
@@ -425,8 +482,10 @@ function run(assets) {
     show(previous);
     lastFrame = null;
     if (previous.name === "playing" && previous.phase === "active") {
-      current.activeSince = performance.now();
-      focus(boardStages.has(current.id) ? ui.overlay.querySelector("button:not(:disabled)") : ui.action);
+      if (current.timingStarted) current.activeSince = performance.now();
+      current.scene.resume?.();
+      if (boardStages.has(current.id)) focus(ui.overlay.querySelector("button:not(:disabled)"));
+      else focus(ui.action.hidden ? ui.canvas : ui.action);
     } else if (previous.name === "education") focus(byId("education-title"));
     else if (previous.name === "choice") focus(byId("choose-body"));
   }
@@ -512,13 +571,24 @@ function run(assets) {
     }
   }
 
-  ui.start.addEventListener("click", () => { if (state.name === "title") startRun(); });
-  byId("restart").addEventListener("click", () => { if (state.name === "results") startRun(); });
-  ui.pause.addEventListener("click", () => pause());
-  byId("resume").addEventListener("click", resume);
-  byId("education-next").addEventListener("click", () => { if (state.name === "education") state.onNext(); });
-  byId("choose-body").addEventListener("click", () => choose("body"));
-  byId("choose-waste").addEventListener("click", () => choose("waste"));
+  function bindTap(button, action) {
+    button.addEventListener("click", () => action());
+    // A recent swipe can suppress the compatibility click on touch devices.
+    button.addEventListener("pointerup", (event) => {
+      if (event.isPrimary && event.pointerType === "touch") action();
+    });
+  }
+
+  bindTap(ui.start, () => { if (state.name === "title") startRun(); });
+  bindTap(byId("other-ending"), () => {
+    if (state.name === "results") startEnding(route === "body" ? "waste" : "body", true);
+  });
+  bindTap(byId("restart"), () => { if (state.name === "results") startRun(); });
+  bindTap(ui.pause, pause);
+  bindTap(byId("resume"), resume);
+  bindTap(byId("education-next"), () => { if (state.name === "education") state.onNext(); });
+  bindTap(byId("choose-body"), () => choose("body"));
+  bindTap(byId("choose-waste"), () => choose("waste"));
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(true); });
   window.addEventListener("blur", () => pause(true));
   window.addEventListener("pagehide", () => pause(true));

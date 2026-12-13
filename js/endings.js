@@ -1,11 +1,11 @@
+import { createRhythm } from './rhythm.js?v=3';
+
 const BODY = '07a-body';
 const WASTE = '07b-waste';
 const COMMON = '00-common';
-const TAU = Math.PI * 2;
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const lerp = (from, to, t) => from + (to - from) * t;
-const wrap = (value, period) => ((value % period) + period) % period;
 
 function centered(g, sheet, name, x, y, scale = 1) {
   const { w, h } = g.frame(sheet, name);
@@ -24,167 +24,6 @@ function polygon(ctx, color, points) {
 function spark(g, x, y, color, size = 2) {
   g.rect(x - size * 2, y - size / 2, size * 4, size, color);
   g.rect(x - size / 2, y - size * 2, size, size * 4, color);
-}
-
-function check(g, x, y, color) {
-  g.rect(x, y + 6, 5, 5, color);
-  g.rect(x + 4, y + 10, 6, 5, color);
-  g.rect(x + 9, y + 5, 5, 5, color);
-  g.rect(x + 13, y, 5, 5, color);
-}
-
-function vesselBackdrop(g, time) {
-  const { ctx } = g;
-  g.background(BODY);
-  ctx.save();
-  ctx.globalAlpha = 0.38;
-  for (let i = 0; i < 8; i++) {
-    const x = wrap(i * 68 - time * (25 + 4 * (i % 3)), 410) - 30;
-    if (x > 345) continue;
-    const y = 52 + ((i * 69) % 258);
-    centered(g, BODY, 'red_blood_cell', x, y, i % 3 === 0 ? 1.85 : 1.05);
-  }
-  ctx.restore();
-}
-
-function body(api, data) {
-  const { laneYs, targetOrder, hitTolerance, flightSeconds } = data;
-  const remaining = targetOrder.length;
-  let aim = laneYs[1];
-  let target = 0;
-  let elapsed = 0;
-  let armed = false;
-  let shot = null;
-  let feedback = null;
-  const filled = new Set();
-  const receiverX = 385;
-  const positionX = () => 114 + Math.round(31 * (1 + Math.sin(elapsed * 2)));
-
-  function aimAt(point) {
-    if (point.source === 'canvas') aim = clamp(point.y, 49, 306);
-  }
-
-  function report() {
-    api.setMeter(target / remaining);
-    api.status(target === remaining ? '근육세포 모두 충전!' : '에너지 ' + target + '/' + remaining);
-  }
-
-  function draw(g) {
-    const { rect } = g;
-    vesselBackdrop(g, api.reducedMotion ? 0 : elapsed);
-    const active = targetOrder[target];
-    for (const [lane, y] of laneYs.entries()) {
-      const focus = lane === active;
-      const complete = filled.has(lane);
-      if (focus) {
-        rect(receiverX - 14, y - 28, 6, 56, '#ffd968');
-        rect(receiverX - 14, y - 28, 20, 5, '#ffd968');
-        rect(receiverX - 14, y + 23, 20, 5, '#ffd968');
-        for (let x = 45; x < receiverX - 20; x += 17) rect(x, y, 6, 2, 'rgba(255,225,139,.33)');
-      }
-      rect(receiverX - 4, y - 26, 200, 53, focus ? '#623347b8' : '#4a365394');
-      rect(receiverX, y - 1, 14, 3, complete ? '#b9ed82' : focus ? '#ffd968' : '#efb3c2');
-      g.ctx.save();
-      if (!focus && !complete) g.ctx.globalAlpha = 0.7;
-      g.prop('lunchProps', 'muscle', receiverX + 12, y - 24, 119, 53);
-      g.ctx.restore();
-      const cellMeterX = receiverX + 144;
-      rect(cellMeterX, y - 6, 40, 12, '#372840');
-      for (let unit = 0; unit < 3; unit++) {
-        rect(cellMeterX + 3 + unit * 12, y - 3, 10, 6, complete ? '#bded84' : '#77576c');
-      }
-      if (complete) check(g, receiverX + 201, y - 7, '#aff197');
-    }
-
-    const x = positionX();
-    const linedUp = active !== undefined && Math.abs(laneYs[active] - aim) <= hitTolerance;
-    for (let i = 0; i < 3; i++) {
-      rect(x - 40 - i % 2 * 7, aim - 11 + i * 10, 12 + i % 2 * 6, 2, '#f4a382');
-    }
-    if (armed) {
-      const color = linedUp ? '#fff1ad' : '#e6b6ce';
-      for (let offset = 28; x + offset < receiverX - 14; offset += 14) {
-        rect(x + offset, aim - 1, 5, 2, color);
-      }
-    }
-    const blink = Math.floor(elapsed * 4) % 21 === 20;
-    centered(g, BODY, shot ? 'glucose_send' : blink ? 'glucose_blink' : 'glucose_idle', x, aim, 2.7);
-    if (shot) {
-      const flight = clamp(shot.time / flightSeconds, 0, 1);
-      const p = lerp(shot.x, receiverX, flight);
-      rect(p - 25, shot.y - 2, 27, 4, '#ffc34d');
-      g.prop('lunchProps', 'glucose', p - 17, shot.y - 17, 36, 33);
-    }
-    if (feedback?.hit) {
-      for (let i = 0; i < 7; i++) {
-        const angle = i * TAU / 7;
-        spark(g, receiverX + Math.cos(angle) * (15 + 33 * feedback.time),
-          feedback.y + Math.sin(angle) * (15 + 33 * feedback.time), '#ffe5a0', 2);
-      }
-    }
-  }
-
-  api.action('포도당 보내기', '화면 위아래로 조준하고 손을 떼세요');
-  report();
-
-  return {
-    draw,
-    finishSeconds: .65,
-    outcome(g, time) {
-      draw(g);
-      laneYs.forEach((y, i) => {
-        spark(g, 424 + Math.round(time * (53 + i * 12)), y - 22 - 16 * time, '#ffe5a0', 2);
-        spark(g, 477 + Math.round(time * 20), y + 29 - 17 * time, '#9bdbac', 2);
-      });
-    },
-    press(point) {
-      armed = true;
-      aimAt(point);
-    },
-    move(point) {
-      if (armed) aimAt(point);
-    },
-    release(point) {
-      if (!armed) return;
-      aimAt(point);
-      armed = false;
-      if (shot || target === remaining) return;
-      shot = { x: positionX() + 20, y: aim, time: 0 };
-    },
-    cancel() { armed = false; },
-    key(key) {
-      const direction = key === 'ArrowUp' ? -1 : key === 'ArrowDown' ? 1 : 0;
-      if (!direction) return false;
-      const nearest = laneYs.reduce((best, y, i) => Math.abs(y - aim) < Math.abs(laneYs[best] - aim) ? i : best, 0);
-      aim = laneYs[clamp(nearest + direction, 0, laneYs.length - 1)];
-      return true;
-    },
-    update(dt) {
-      elapsed += dt;
-      if (feedback) {
-        feedback.time += dt;
-        if (feedback.time > .68) {
-          feedback = null;
-          report();
-        }
-      }
-      if (!shot) return;
-      shot.time += dt;
-      if (shot.time < flightSeconds) return;
-      const lane = targetOrder[target];
-      const hit = Math.abs(shot.y - laneYs[lane]) <= hitTolerance;
-      feedback = { hit, y: shot.y, time: 0 };
-      shot = null;
-      if (hit) {
-        filled.add(lane);
-        target++;
-        report();
-        if (target === remaining) api.finish();
-      } else {
-        api.status('빛나는 수신부의 높이를 맞춰 보세요');
-      }
-    },
-  };
 }
 
 function factoryBackdrop(g, camera) {
@@ -435,7 +274,7 @@ function waste(api, data) {
 }
 
 export function createEndings(api, id, data) {
-  return id === 'body' ? body(api, data) : waste(api, data);
+  return id === 'body' ? createRhythm(api, data) : waste(api, data);
 }
 
 const stories = {

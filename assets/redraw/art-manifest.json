@@ -606,6 +606,67 @@
           }
         }
       }
+    },
+    "jumpWalkers": {
+      "image": "assets/redraw/jump-walkers.webp",
+      "frames": {
+        "kanu_0": {
+          "content": {
+            "x": 5,
+            "y": 3,
+            "w": 165,
+            "h": 170
+          }
+        },
+        "kanu_1": {
+          "content": {
+            "x": 181,
+            "y": 3,
+            "w": 165,
+            "h": 170
+          }
+        },
+        "kanu_2": {
+          "content": {
+            "x": 357,
+            "y": 3,
+            "w": 165,
+            "h": 170
+          }
+        },
+        "student_gold": {
+          "content": {
+            "x": 572,
+            "y": 3,
+            "w": 89,
+            "h": 170
+          }
+        },
+        "student_coral": {
+          "content": {
+            "x": 746,
+            "y": 3,
+            "w": 92,
+            "h": 170
+          }
+        },
+        "student_teal": {
+          "content": {
+            "x": 912,
+            "y": 3,
+            "w": 111,
+            "h": 170
+          }
+        },
+        "student_lavender": {
+          "content": {
+            "x": 1098,
+            "y": 3,
+            "w": 92,
+            "h": 170
+          }
+        }
+      }
     }
   },
   "overrides": {

@@ -22,7 +22,7 @@ body {
   min-height: 100svh;
   background: #f8edcb;
 }
-button { font: inherit }
+button { font: inherit; touch-action: manipulation }
 button:focus-visible, summary:focus-visible, a:focus-visible {
   outline: 3px solid #326e6c;
   outline-offset: 3px;
@@ -299,4 +299,27 @@ details summary { cursor: pointer; min-height: 44px; display: list-item; padding
 }
 @media (prefers-reduced-motion: reduce) {
   .button:active:not(:disabled), .action-button[data-held="true"] { transform: none }
+}
+
+.alternate {
+  background: #c5e29f;
+}
+.alternate:hover {
+  background: #d6edb4;
+}
+.rhythm-result {
+  padding: 7px 10px;
+  background: #eadab4;
+  color: #4a3529;
+  font-weight: 850;
+}
+#app[data-rhythm-mode="running"] .controls {
+  min-height: 88px;
+  align-content: center;
+}
+#app[data-rhythm-mode="running"] .action-hint {
+  color: #425244;
+}
+@media (pointer: coarse) {
+  #app[data-stage="body"] .action-hint { display: none; }
 }

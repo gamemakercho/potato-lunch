@@ -255,23 +255,48 @@ function createServe(api, data) {
 }
 
 function cafeteria(g, cameraX = 0) {
-  g.background(JUMP, Math.sin(cameraX / 180) * 10);
+  g.repeatBackground(JUMP, cameraX * 0.35);
 }
 
-const WALKERS = ['student_mint', 'student_peach', 'student_blue'];
+const KANU_TRAY = 4;
+const landingHalfWidth = (data, index) => index === KANU_TRAY ? data.kanuHalfSurfaceWidth : data.halfSurfaceWidth;
+
+const WALKERS = [
+  'student_mint', 'student_peach', 'student_blue', 'student_gold',
+  'kanu', 'student_coral', 'student_teal', 'student_lavender'
+];
 
 function trayStudent(g, screenX, y, index, time, halfWidth, projection = 1) {
-  const {palette: p} = g;
-  const trayWidth = halfWidth * projection * 2 + 14;
-  const phase = (Math.floor(time * (index === 0 ? 7 : 6) + index) % 4);
-  const person = index === 0 && phase % 2 ? 'student_step' : WALKERS[index];
+  if (screenX < -150 || screenX > 770) return;
+  const {palette: p, ctx} = g;
+  const trayWidth = halfWidth * projection * 2 + 13;
+  const phase = Math.floor(time * 7 + index) % 4;
+  const person = WALKERS[index];
+  const leftEdge = screenX - trayWidth / 2;
+  const feetY = y + 61;
+  if (person === 'kanu') {
+    g.rect(screenX - 89, y + 50, 74, 4, '#426c635e');
+    g.prop('jumpWalkers', 'kanu_' + [0, 1, 0, 2][phase], screenX - 109, y - 57, 155, 109);
+    g.rect(screenX - 76, y - 76, 48, 17, '#fff8db');
+    g.text('까누', screenX - 52, y - 63, {size: 13, align: 'center', color: p.ink});
+    return;
+  }
   const bob = phase % 2 ? 2 : 0;
-  const handX = screenX + trayWidth / 2 - 14;
-  const feetY = y + 60;
-  g.rect(handX + 4, feetY, 49, 4, '#426c635e');
-  g.prop('lunchPeople', person, handX, feetY - 114 + bob, 67, 112);
-  g.prop('lunchProps', 'tray_food', screenX - trayWidth / 2, y - 5, trayWidth, trayWidth * 0.36);
-  g.rect(handX + 4, y + 9, 9, 5, p.skin);
+  const width = 69;
+  const actorX = leftEdge - 53;
+  g.rect(actorX + 8, feetY, 51, 4, '#426c635e');
+  if (index <= 2) {
+    ctx.save();
+    ctx.translate(Math.round(actorX + width), 0);
+    ctx.scale(-1, 1);
+    const pose = index === 0 && phase % 2 ? 'student_step' : person;
+    g.prop('lunchPeople', pose, 0, feetY - 114 + bob, width, 112);
+    ctx.restore();
+  } else {
+    g.prop('jumpWalkers', person, actorX, feetY - 114 + bob, width, 112);
+  }
+  g.prop('lunchProps', 'tray_food', leftEdge, y - 5, trayWidth, trayWidth * 0.36);
+  g.rect(leftEdge + 5, y + 11, 11, 5, p.skin);
 }
 
 function softSpark(g, x, y, size, color) {
@@ -302,12 +327,14 @@ function drawTrayJump(g, data, state) {
   const offset = (state.doneTime ?? 0) * data.baseSpeed;
   const projection = 1.34;
   const screen = x => 143 + (x - state.camera + offset - 143) * projection;
-  for (let tray = 2; tray >= 0; tray--) {
-    trayStudent(g, screen(state.centers[tray]), data.surfaceY[tray], tray, state.time + (state.doneTime ?? 0), data.halfSurfaceWidth, projection);
+  for (let tray = state.centers.length - 1; tray >= 0; tray--) {
+    trayStudent(g, screen(state.centers[tray]), data.surfaceY[tray], tray, state.time + (state.doneTime ?? 0), landingHalfWidth(data, tray), projection);
   }
   const next = state.index + 1;
+  g.rect(13, 13, 102, 31, '#2e473ae8');
+  g.text('식판 ' + (state.index + 1) + '/' + state.centers.length, 64, 34, {size: 18, align: 'center', color: p.milk});
   if (next < state.centers.length) {
-    landingLine(g, screen(state.centers[next]), data.surfaceY[next], data.halfSurfaceWidth, projection, state.onTarget);
+    landingLine(g, screen(state.centers[next]), data.surfaceY[next], landingHalfWidth(data, next), projection, state.onTarget);
   }
 
   const scale = 2.05;
@@ -337,10 +364,12 @@ function drawTrayJump(g, data, state) {
 
 function createTrayJump(api, data) {
   function positionsAt(time) {
-    const first = data.firstX + time * data.baseSpeed;
-    const second = first + data.gaps[0] + Math.sin(time * 1.5) * data.gapSwing[0];
-    const third = second + data.gaps[1] + Math.sin(time * 1.15 + 0.7) * data.gapSwing[1];
-    return [first, second, third];
+    const centers = [data.firstX + time * data.baseSpeed];
+    for (const [i, gap] of data.gaps.entries()) {
+      const sway = Math.sin(time * (1.5 - i * .07) + i * .71) * data.gapSwing[i];
+      centers.push(centers.at(-1) + gap + sway);
+    }
+    return centers;
   }
 
   let centers = positionsAt(0);
@@ -357,7 +386,12 @@ function createTrayJump(api, data) {
   let landed = 0;
   let onTarget = false;
   const jumpPower = () => lerp(data.verticalSpeed[0], data.verticalSpeed[1], charge / data.maxHoldSeconds);
-  const jumpHint = () => index === 0 ? '가까운 식판에는 짧게 눌러요.' : '먼 식판에는 오래 눌러요.';
+  const jumpHint = () => {
+    if (index === 3) return '다음 식판은 까누가 들고 있어요!';
+    if (index === 4) return '까누 식판에 착지! 다음은 조금 높아요.';
+    const distance = data.gaps[index];
+    return distance > 138 ? '다음 식판은 멀어요. 조금 더 길게 눌러요.' : '다음 식판은 가까워요. 짧게 눌러요.';
+  };
   const sceneState = () => ({
     centers, x, y, camera, time, charging, charge, mode, index, recovery, landed, onTarget,
     reduced: api.reducedMotion
@@ -372,7 +406,7 @@ function createTrayJump(api, data) {
     const flightTime = (power + Math.sqrt(Math.max(0, discriminant))) / data.gravity;
     const futureTray = positionsAt(time + flightTime)[index + 1];
     const projectedX = x + data.forwardSpeed * flightTime;
-    const ready = discriminant >= 0 && Math.abs(projectedX - futureTray) < data.halfSurfaceWidth - 3;
+    const ready = discriminant >= 0 && Math.abs(projectedX - futureTray) < landingHalfWidth(data, index + 1) - 3;
     if (ready === onTarget) return;
     onTarget = ready;
     api.status(onTarget ? '착지할 수 있어요. 지금 손을 떼세요!' : jumpHint());
@@ -385,12 +419,12 @@ function createTrayJump(api, data) {
     mode = 'ground';
     landed = 0.23;
     if (index === centers.length - 1) {
-      api.status('세 번째 식판에 착지했어요!');
+      api.status('여덟 번째 식판에 착지!');
       api.setMeter(1);
       api.finish();
     } else {
       api.setActionEnabled(true);
-      api.status('찰칵! 마지막 식판에는 오래 눌러요.');
+      api.status(jumpHint());
     }
   }
 
@@ -406,7 +440,7 @@ function createTrayJump(api, data) {
       const crossing = y === oldY ? 1 : (surface - oldY) / (y - oldY);
       const impactX = lerp(oldX, x, crossing);
       const surfaceX = lerp(previousCenters[next], centers[next], crossing);
-      if (Math.abs(impactX - surfaceX) <= data.halfSurfaceWidth) {
+      if (Math.abs(impactX - surfaceX) <= landingHalfWidth(data, next)) {
         land();
         return;
       }
@@ -448,13 +482,14 @@ function createTrayJump(api, data) {
           x = centers[index];
           y = data.surfaceY[index];
           api.setActionEnabled(true);
+          api.status(jumpHint());
         }
       }
 
       camera = lerp(camera, x - 143, Math.min(1, dt * 5));
     },
     press() {
-      if (mode !== 'ground' || index === 2) return;
+      if (mode !== 'ground' || index === centers.length - 1) return;
       charging = true;
       charge = 0;
     },

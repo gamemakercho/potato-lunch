@@ -1,4 +1,4 @@
-import { chooseRoadLayout, ROAD_DIRECTIONS } from './roads.js';
+import { chooseRoadLayout, ROAD_DIRECTIONS } from './roads.js?v=3';
 
 const W = 640;
 const H = 360;
@@ -246,7 +246,10 @@ function roads(api, data) {
   let layout = { x: 160, y: 20, width: 320, height: 320 };
   let pulse = null;
   let done = false;
-  api.status('농장에서 미향중까지 길을 이어요.');
+  let linksBeforeLastTurn;
+  const turnSeconds = 0.18;
+  const departureDelay = 0.24;
+  api.status('농장에서 미향중까지 한 길을 이어요.');
 
   function mask(row, col) {
     const rotation = turns[row][col];
@@ -299,11 +302,13 @@ function roads(api, data) {
     turns[row][col] = (before + 1) % (types[row][col] === 'I' ? 2 : 4);
     pulse = { row, col, before, age: 0 };
     buttons[keyAt(row, col)].setAttribute('aria-label', label(row, col));
+    const previousLinks = links;
     ({ parents, links } = mapConnections());
     if (!parents.has(goalKey) || !(mask(goal.row, goal.col) & data.bits[goal.side])) return;
     for (let key = goalKey; key !== null; key = parents.get(key)) path.unshift(key);
     done = true;
-    api.status('길이 이어졌어요. 미향중으로 출발!');
+    linksBeforeLastTurn = previousLinks;
+    api.status('마지막 길 조각을 돌리는 중…');
     api.finish();
   }
 
@@ -339,15 +344,18 @@ function roads(api, data) {
     g.rect(layout.x - 6, layout.y - 6, layout.width + 12, layout.height + 12, '#526d51');
     g.rect(layout.x - 3, layout.y - 3, layout.width + 6, layout.height + 6, p.ink);
     const tileScale = [tileW / 32, tileH / 32];
+    const pulseAge = (pulse?.age ?? 0) + (outcome ?? 0);
+    const turnRevealed = !done || api.reducedMotion || pulseAge >= turnSeconds;
+    const shownLinks = turnRevealed ? links : linksBeforeLastTurn;
     for (let row = 0; row < data.rows; row++) {
       for (let col = 0; col < data.cols; col++) {
         const [x, y] = center(keyAt(row, col));
         const base = 'road_' + shapeNames[types[row][col]] + '_';
-        const selected = pulse && pulse.row === row && pulse.col === col && pulse.age < 0.24;
-        const rotationAge = selected && !api.reducedMotion ? pulse.age : 1;
+        const selected = pulse && pulse.row === row && pulse.col === col && pulseAge < departureDelay;
+        const rotationAge = selected && !api.reducedMotion ? pulseAge : 1;
         const left = x - tileW / 2;
         const top = y - tileH / 2;
-        if (rotationAge < 0.13) {
+        if (rotationAge < turnSeconds) {
           g.rect(left, top, tileW, tileH, p.grass);
           g.ctx.save();
           g.ctx.beginPath();
@@ -355,7 +363,7 @@ function roads(api, data) {
           g.ctx.clip();
           g.ctx.translate(x, y);
           g.ctx.scale(tileScale[0], tileScale[1]);
-          g.ctx.rotate(Math.PI * 0.5 * smooth(rotationAge / 0.13));
+          g.ctx.rotate(Math.PI * 0.5 * smooth(rotationAge / turnSeconds));
           g.sprite(sheet, base + pulse.before, -16, -16);
           g.ctx.restore();
         } else {
@@ -363,10 +371,10 @@ function roads(api, data) {
         }
         g.rect(left, top, tileW, 2, '#344536');
         g.rect(left, top, 2, tileH, '#344536');
-        const connected = links.get(keyAt(row, col));
+        const connected = shownLinks.get(keyAt(row, col));
         if (connected) {
           const thickness = Math.max(4, Math.min(tileW, tileH) * 0.09);
-          const glow = done ? '#fff29f' : '#ffdb75';
+          const glow = done && turnRevealed ? '#fff29f' : '#ffdb75';
           for (const dir of connected) {
             const toX = x + dir.dc * tileW / 2;
             const toY = y + dir.dr * tileH / 2;
@@ -381,9 +389,9 @@ function roads(api, data) {
         }
       }
     }
-    if (outcome !== null && path.length) {
+    if (outcome !== null && path.length && outcome >= departureDelay) {
       const route = [[farmX, farmY], ...path.map(center), [schoolX, schoolY]];
-      const index = clamp(outcome / 1.08, 0, 1) * (route.length - 1);
+      const index = clamp((outcome - departureDelay) / 1.08, 0, 1) * (route.length - 1);
       const segment = Math.min(route.length - 2, Math.floor(index));
       const offset = index - segment;
       const from = route[segment];
@@ -396,8 +404,11 @@ function roads(api, data) {
 
   return {
     draw,
-    finishSeconds: 1.12,
-    outcome: draw,
+    finishSeconds: 1.36,
+    outcome(g, time) {
+      if (time >= departureDelay) api.status('길이 이어졌어요. 미향중으로 출발!');
+      draw(g, time);
+    },
     update(dt) { if (pulse) pulse.age += dt; },
     mount(node) {
       overlay = node;

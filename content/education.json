@@ -57,7 +57,7 @@
       "title": "감자가 근육까지 간다고?",
       "text": ["감자 속 전분을 소화하면 포도당이 만들어져.", "소장에서 흡수된 포도당은 혈액을 타고 가. 근육세포는 이를 에너지원으로 쓸 수 있어."],
       "art": [{"sheet":"07a-body","frame":"glucose_idle"},{"sheet":"07a-body","frame":"muscle_wait"}],
-      "nextLabel": "근육에 포도당 보내기",
+      "nextLabel": "몸속 리듬 택배로 가기",
       "sources": ["digestion", "carbs"]
     },
     {
