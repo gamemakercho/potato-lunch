@@ -323,3 +323,50 @@ details summary { cursor: pointer; min-height: 44px; display: list-item; padding
 @media (pointer: coarse) {
   #app[data-stage="body"] .action-hint { display: none; }
 }
+
+.rhythm-keys {
+  position: absolute;
+  z-index: 1;
+  top: 59.45%;
+  left: 16.25%;
+  width: 67.5%;
+  height: 15.8%;
+  min-height: 49px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px 2px 2px;
+  box-sizing: border-box;
+}
+.rhythm-keys button {
+  --key: #ffcc88;
+  --edge: #b57854;
+  min-width: 0;
+  border: 2px solid #563242;
+  border-bottom: 5px solid var(--edge);
+  border-radius: 0 0 7px 7px;
+  background: var(--key);
+  color: #34212e;
+  font: 900 clamp(14px, 4vw, 23px)/1 system-ui, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+  padding: 0;
+}
+.rhythm-keys button:nth-child(2) { --key: #ffe7a0; --edge: #be934c; }
+.rhythm-keys button:nth-child(3) { --key: #a9eac0; --edge: #5f9c80; }
+.rhythm-keys button:active,
+.rhythm-keys button[data-feedback="good"],
+.rhythm-keys button[data-feedback="perfect"] {
+  border-bottom-width: 2px;
+  filter: brightness(1.16);
+}
+.rhythm-keys button[data-feedback="perfect"] {
+  box-shadow: 0 0 0 2px #fff1bb;
+}
+.rhythm-keys button:focus-visible {
+  outline: 2px solid #fff3b9;
+  outline-offset: -7px;
+}
+@media (max-width: 420px) {
+  #app[data-stage="body"] .stage-visual { aspect-ratio: 4 / 3; }
+}

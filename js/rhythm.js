@@ -1,73 +1,38 @@
 const BEAT = 0.5;
 const INTRO = 2;
 const LENGTH = 18.65;
-const HIT_WINDOW = 0.18;
-const PERFECT_WINDOW = 0.085;
-const TAU = Math.PI * 2;
-const directions = [
-  ['오른쪽', '→', '#ffe08d'], ['오른쪽 아래', '↘', '#bfe8a0'],
-  ['아래', '↓', '#ffe08d'], ['왼쪽 아래', '↙', '#bfe8a0'],
-  ['왼쪽', '←', '#ffe08d'], ['왼쪽 위', '↖', '#bfe8a0'],
-  ['위', '↑', '#ffe08d'], ['오른쪽 위', '↗', '#bfe8a0'],
-];
+const TRAVEL = 1.95;
+const HIT_WINDOW = 0.29;
+const PERFECT_WINDOW = 0.13;
+const DELIVERY_TIME = 0.64;
+const CLEAR_HITS = 7;
+
+const LANE_WIDTH = 144;
+const BOARD_X = 104;
+const NOTE_TOP = 56;
+const HIT_Y = 214;
+const MUSCLE_Y = 320;
+const palette = ['#ffd091', '#ffe6a0', '#a9eac0'];
+const keyboards = { KeyA: 0, KeyS: 1, KeyD: 2, ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2 };
 
 export const CHART = [
-  [0, 0], [1, 4], [2, 6], [3, 2], [4, 0], [5, 2], [6, 4], [7, 6],
-  [8, 7], [9, 3], [10, 5], [11, 1], [12, 6], [13, 0], [14, 5], [15, 2],
-  [16, 1], [17, 4], [18, 7], [18.5, 2], [20, 5], [21, 0], [22, 3], [22.5, 6],
-  [24, 0], [25, 7], [26, 4], [27, 3], [28, 6], [29, 5], [29.5, 1], [31, 0],
-].map(([beat, direction]) => ({ time: INTRO + beat * BEAT, direction }));
+  [0, 1], [2, 1], [4, 0], [6, 2], [8, 1], [10, 0], [12, 1],
+  [14, 2], [16, 1], [18, 2], [20, 0], [23, 1], [26, 0], [30, 2],
+].map(([beat, lane]) => ({ time: INTRO + beat * BEAT, lane }));
 
-const CLEAR_HITS = 20;
-const keys = {
-  ArrowRight: 0, KeyD: 0, Numpad6: 0,
-  KeyC: 1, Numpad3: 1,
-  ArrowDown: 2, KeyX: 2, Numpad2: 2,
-  KeyZ: 3, Numpad1: 3,
-  ArrowLeft: 4, KeyA: 4, Numpad4: 4,
-  KeyQ: 5, Numpad7: 5,
-  ArrowUp: 6, KeyW: 6, Numpad8: 6,
-  KeyE: 7, Numpad9: 7,
-};
+const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+const laneX = lane => BOARD_X + (lane + 0.5) * LANE_WIDTH;
 
-const midpoint = [320, 178];
-const anchors = directions.map((_, index) => {
-  const angle = index * TAU / 8;
-  return [Math.round(midpoint[0] + 174 * Math.cos(angle)), Math.round(midpoint[1] + 107 * Math.sin(angle))];
-});
-
-function circle(g, x, y, radius, color, lineWidth = 0) {
-  const { ctx } = g;
-  ctx.beginPath();
-  ctx.arc(x, y, radius, 0, TAU);
-  if (lineWidth) {
-    ctx.lineWidth = lineWidth;
-    ctx.strokeStyle = color;
-    ctx.stroke();
-  } else {
-    ctx.fillStyle = color;
-    ctx.fill();
+function drawStarch(g, x, y, lane) {
+  const width = 54;
+  const left = x - width / 2;
+  g.rect(left + 4, y - 12, width - 8, 24, '#4c3945');
+  g.rect(left, y - 8, width, 16, '#4c3945');
+  g.rect(left + 4, y - 7, width - 8, 14, palette[lane]);
+  for (const dx of [-13, 0, 13]) {
+    g.rect(x + dx - 4, y - 3, 8, 6, '#fff8df');
+    g.rect(x + dx - 2, y - 5, 4, 10, '#fff8df');
   }
-}
-
-function arrow(g, x, y, size, direction, color) {
-  const { ctx } = g;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(direction * TAU / 8);
-  ctx.scale(size, size);
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(-9, -3.5);
-  ctx.lineTo(1, -3.5);
-  ctx.lineTo(1, -8.5);
-  ctx.lineTo(12, 0);
-  ctx.lineTo(1, 8.5);
-  ctx.lineTo(1, 3.5);
-  ctx.lineTo(-9, 3.5);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
 }
 
 function createTransport() {
@@ -104,12 +69,14 @@ function createTransport() {
     audio.pause();
   }
 
-  audio.addEventListener('error', () => {
+  function fallBackToClock() {
     if (!live || !audioActive) return;
     offset = audio.currentTime;
     started = performance.now();
     audioActive = false;
-  });
+  }
+  audio.addEventListener('error', fallBackToClock);
+  audio.addEventListener('ended', fallBackToClock);
 
   return {
     position, resume, pause,
@@ -122,180 +89,168 @@ function createTransport() {
 }
 
 export function createRhythm(api, data) {
-  const beatTrack = createTransport();
+  const track = createTransport();
   let mode = 'ready';
   let elapsed = 0;
+  let notes = [];
   let next = 0;
   let hits = 0;
+  let delivered = 0;
   let perfect = 0;
   let combo = 0;
   let bestCombo = 0;
-  let feedback = null;
-  let gesture = null;
-  let countIn = 0;
-  let notes = [];
+  let feedbackUntil = 0;
+  let flights = [];
+  let pulses = [];
 
   function start() {
     if (mode === 'running' || mode === 'complete') return;
     mode = 'running';
-    elapsed = 0;
-    next = 0;
-    hits = 0;
-    perfect = 0;
-    combo = 0;
-    bestCombo = 0;
-    countIn = 0;
-    feedback = null;
+    elapsed = next = hits = delivered = perfect = combo = bestCombo = 0;
+    feedbackUntil = 0;
+    flights = [];
+    pulses = [];
     notes = CHART.map(note => ({ ...note, judged: false }));
     api.rhythmMode(mode);
-    api.status('음악에 맞춰 준비!');
+    api.rhythmFeedback(-1);
+    api.status('전분이 선에 닿으면 해당 건반을 눌러요.');
     api.beginTiming();
-    beatTrack.start();
+    track.start();
   }
 
-  function grade(note, direction, eventTime) {
+  function grade(note, hitAt) {
     note.judged = true;
-    if (!Number.isInteger(direction) || note.direction !== direction) {
+    if (hitAt === null) {
       combo = 0;
-      feedback = { text: direction === null ? '놓쳤어요' : '방향을 확인해요', kind: 'miss', at: elapsed };
-    } else {
-      const exact = Math.abs(note.time - eventTime) <= PERFECT_WINDOW;
-      hits++;
-      combo++;
-      if (exact) perfect++;
-      bestCombo = Math.max(bestCombo, combo);
-      feedback = { text: exact ? '퍼펙트!' : '좋아요!', kind: exact ? 'perfect' : 'good', direction, at: elapsed };
+      return;
     }
-    while (notes[next]?.judged) next++;
+    const exact = Math.abs(note.time - hitAt) <= PERFECT_WINDOW;
+    if (exact) perfect++;
+    hits++;
+    combo++;
+    bestCombo = Math.max(bestCombo, combo);
+    flights.push({ lane: note.lane, time: elapsed, exact });
+    feedbackUntil = elapsed + .42;
+    api.rhythmFeedback(note.lane, exact ? 'perfect' : 'good');
+    api.status('포도당으로 변했어요! 근육으로 이동 중.');
   }
 
-  function submit(direction) {
+  function hitLane(lane) {
     if (mode !== 'running') return;
-    elapsed = beatTrack.position();
-    if (elapsed < INTRO - HIT_WINDOW) return;
-    let closest = null;
+    elapsed = track.position();
     for (let i = next; i < notes.length && notes[i].time <= elapsed + HIT_WINDOW; i++) {
       const note = notes[i];
-      if (note.judged || note.time < elapsed - HIT_WINDOW) continue;
-      if (!closest || Math.abs(note.time - elapsed) < Math.abs(closest.time - elapsed)) closest = note;
+      if (note.lane === lane && !note.judged && Math.abs(note.time - elapsed) <= HIT_WINDOW) {
+        grade(note, elapsed);
+        return;
+      }
     }
-    if (closest) grade(closest, direction, elapsed);
-    else feedback = { text: '박자에 맞춰요', kind: 'miss', at: elapsed };
-  }
-
-  function readSwipe(point) {
-    if (!gesture || point.source !== 'canvas') return;
-    const x = point.clientX - gesture.clientX;
-    const y = point.clientY - gesture.clientY;
-    if (x * x + y * y < 24 * 24) return;
-    gesture = null;
-    submit((Math.round(Math.atan2(y, x) / (TAU / 8)) + 8) % 8);
   }
 
   function draw(g, celebration = 0) {
-    g.background(data.art, api.reducedMotion ? 0 : Math.sin(elapsed) * 5);
-    g.rect(0, 0, 640, 360, '#3d244d80');
-    g.rect(17, 13, 181, 40, '#3a283f');
-    g.text('에너지  ' + hits + ' / ' + CHART.length, 29, 39, { size: 21, color: '#fff2cc' });
-    const track = Math.min(1, elapsed / LENGTH);
-    g.rect(17, 55, 181, 5, '#462d48');
-    g.rect(17, 55, track * 181, 5, '#fbe195');
-    if (combo > 1) g.text(combo + ' 콤보', 618, 39, { size: 21, align: 'right', color: '#fff0aa' });
-
-    const active = notes[next];
-    const future = mode === 'running' && active ? active.direction : -1;
-    for (const [direction, [x, y]] of anchors.entries()) {
-      const color = directions[direction][2];
-      circle(g, x, y, 23, direction === future ? '#fff7d9' : '#46344f');
-      circle(g, x, y, 23, direction === future ? color : '#e0adc4', 2);
-      arrow(g, x, y, 1.18, direction, direction === future ? '#493046' : color);
+    g.background(data.art);
+    g.rect(0, 0, 640, 360, '#452c4c8c');
+    g.rect(BOARD_X - 5, 43, LANE_WIDTH * 3 + 10, 260, '#403049');
+    for (let i = 0; i < 3; i++) {
+      const x = BOARD_X + i * LANE_WIDTH;
+      g.rect(x + 1, 49, LANE_WIDTH - 2, 248, i === 1 ? '#59425e' : '#584055');
+      g.rect(x + 1, 49, LANE_WIDTH - 2, 4, palette[i]);
     }
+
+    g.text('포도당 ' + delivered + ' / ' + CHART.length, BOARD_X, 30, { size: 21, color: '#fff1d2' });
+    g.text(CLEAR_HITS + '개 전달하면 통과', 536, 29, { size: 17, align: 'right', color: '#fff1d2' });
+    if (combo > 1) g.text(combo + ' 콤보', 625, 82, { size: 18, align: 'right', color: '#fce8a3' });
+
     if (mode === 'running') {
-      for (let i = next + 4; i >= next; i--) {
+      for (let i = next; i < notes.length; i++) {
         const note = notes[i];
-        if (!note || note.judged) continue;
         const remaining = note.time - elapsed;
-        if (remaining > .95 || remaining < -HIT_WINDOW) continue;
-        const [x, y] = anchors[note.direction];
-        const fraction = Math.max(0, remaining / .95);
-        const color = directions[note.direction][2];
-        const radius = 23 + fraction * 27;
-        circle(g, x, y, radius, '#53304e', 6);
-        circle(g, x, y, radius, color, i === next ? 4 : 2);
-        if (Math.abs(remaining) <= HIT_WINDOW) circle(g, x, y, 25, '#fffad2', 4);
+        if (remaining > TRAVEL) break;
+        if (note.judged || remaining < -HIT_WINDOW) continue;
+        const y = HIT_Y - (HIT_Y - NOTE_TOP) * (remaining / TRAVEL);
+        drawStarch(g, laneX(note.lane), y, note.lane);
       }
+    } else if (mode === 'ready') {
+      drawStarch(g, laneX(1), 94, 1);
+      g.text('감자 전분', laneX(1), 128, { size: 20, align: 'center', color: '#fff8df' });
     }
 
-    const bounce = api.reducedMotion ? 0 : Math.max(0, 1 - (elapsed % BEAT) * 6) * 6;
-    const [cx, cy] = midpoint;
-    g.prop('lunchProps', 'glucose', cx - 38, cy - 35 - bounce, 76, 70);
-    if (celebration) {
-      for (let i = 0; i < 9; i++) {
-        const angle = i * TAU / 9;
-        circle(g, cx + Math.cos(angle) * (52 + 96 * celebration),
-          cy + Math.sin(angle) * (43 + 85 * celebration), 3 + i % 3, directions[i % 8][2]);
-      }
+    for (let i = 0; i < 3; i++) {
+      const x = BOARD_X + i * LANE_WIDTH;
+      g.rect(x + 1, HIT_Y - 2, LANE_WIDTH - 2, 4, palette[i]);
     }
-    if (mode === 'running' && elapsed < INTRO - .2) {
-      g.rect(cx - 20, cy + 45, 40, 33, '#382a41');
-      g.text(String(Math.max(1, Math.ceil((INTRO - elapsed) / BEAT))), cx, cy + 71,
-        { size: 27, align: 'center', color: '#fff2a5' });
-    } else if (mode === 'running' && feedback && elapsed - feedback.at <= .38) {
-      g.rect(cx - 79, cy + 43, 158, 31, '#382a41');
-      g.text(feedback.text, cx, cy + 65, {
-        size: 21, align: 'center', color: feedback.kind === 'miss' ? '#ffb9bd' : '#fff19e',
-      });
+    g.text('근육', 69, 325, { size: 19, align: 'center', color: '#ffe6e8' });
+    for (let i = 0; i < 3; i++) {
+      const x = laneX(i);
+      const pulsing = pulses.some(pulse => pulse.lane === i);
+      if (pulsing || celebration) g.rect(x - 58, MUSCLE_Y - 17, 116, 34, '#ffce8490');
+      g.prop('lunchProps', 'muscle', x - 53, MUSCLE_Y - 20, 106, 40);
+    }
+
+    for (const flight of flights) {
+      const age = elapsed - flight.time;
+      const x = laneX(flight.lane);
+      if (age < .24) {
+        const y = HIT_Y - 20 + 5 * age / .24;
+        g.text(flight.exact ? '퍼펙트!' : '좋아요!', x, y - 23, { size: 18, align: 'center', color: '#fff0a5' });
+        g.prop('lunchProps', 'glucose', x - 17, y - 15, 34, 30);
+      } else {
+        const travel = clamp((age - .24) / (DELIVERY_TIME - .24), 0, 1);
+        const y = 277 + (MUSCLE_Y - 277) * travel;
+        g.rect(x - 3, y - 20, 6, 22, '#fff0a7');
+        g.prop('lunchProps', 'glucose', x - 15, y - 14, 30, 28);
+      }
     }
   }
 
-  api.action('음악 시작', 'PC는 Q W E / A D / Z X C 또는 숫자 키패드');
-  api.status('화살표에 고리가 닿으면 그 방향으로 밀어요.');
+  api.action('음악 시작', '휴대폰은 건반 터치 · PC는 A / S / D');
+  api.status('감자 전분을 포도당으로 바꿔 근육에 보내요.');
   return {
     draw,
     finishSeconds: 0.85,
-    outcome(g, elapsed) { draw(g, elapsed); },
-    press(point) {
-      if (mode === 'running' && point.source === 'canvas') gesture = point;
-    },
-    move: readSwipe,
+    outcome(g, time) { draw(g, time); },
     release(point) {
       if (point.source === 'action' || point.source === 'keyboard') start();
-      else readSwipe(point);
-      gesture = null;
     },
-    cancel() { gesture = null; },
-    pause() { beatTrack.pause(); },
-    resume() { if (mode === 'running') beatTrack.resume(); },
+    hitLane,
+    pause() { track.pause(); },
+    resume() { if (mode === 'running') track.resume(); },
     key(_key, code, repeat) {
-      if (!Object.hasOwn(keys, code)) return false;
-      if (!repeat) submit(keys[code]);
+      if (!Object.hasOwn(keyboards, code)) return false;
+      if (!repeat) hitLane(keyboards[code]);
       return true;
     },
     update() {
       if (mode !== 'running') return;
-      elapsed = beatTrack.position();
-      const beatCount = Math.min(4, Math.floor(elapsed / BEAT) + 1);
-      if (beatCount !== countIn) {
-        countIn = beatCount;
-        api.status('준비! 첫 화살표는 오른쪽이에요.');
+      elapsed = track.position();
+      while (notes[next] && (notes[next].judged || notes[next].time < elapsed - HIT_WINDOW)) {
+        if (!notes[next].judged) grade(notes[next], null);
+        next++;
       }
-      while (notes[next] && notes[next].time < elapsed - HIT_WINDOW) grade(notes[next], null);
-      const note = notes[next];
-      if (elapsed >= INTRO - .2 && note) {
-        api.status(directions[note.direction][1] + ' ' + directions[note.direction][0] + ' · ' + hits + '개 성공');
+      pulses = pulses.filter(pulse => elapsed - pulse.time < .36);
+      flights = flights.filter(flight => {
+        if (elapsed - flight.time < DELIVERY_TIME) return true;
+        delivered++;
+        pulses.push({ lane: flight.lane, time: elapsed });
+        api.status('근육에 전해진 포도당 ' + delivered + '개');
+        return false;
+      });
+      if (feedbackUntil && elapsed >= feedbackUntil) {
+        feedbackUntil = 0;
+        api.rhythmFeedback(-1);
       }
       if (elapsed < LENGTH) return;
-      beatTrack.pause();
+      track.pause();
       if (hits < CLEAR_HITS) {
         mode = 'retry';
         api.rhythmMode(mode);
         api.action('음악 다시 시작');
-        api.status(hits + '개 성공! ' + CLEAR_HITS + '개를 맞추면 통과해요.');
+        api.status(hits + '개를 전달했어요. ' + CLEAR_HITS + '개를 전달하면 통과예요.');
       } else {
         mode = 'complete';
         api.rhythmMode(mode);
         api.rhythmResult({ hits, perfect, bestCombo, total: CHART.length });
-        api.status('에너지 배송 완료! ' + hits + '개 성공 · ' + bestCombo + ' 콤보');
+        api.status('근육에 포도당 ' + delivered + '개 전달 완료!');
         api.finish();
       }
     },

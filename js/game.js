@@ -1,13 +1,14 @@
-import { drawCard, drawTitle, graphics, icon, loadGame } from "./art.js?v=5";
+import { drawCard, drawTitle, graphics, icon, loadGame } from "./art.js?v=6";
 import { createEarly } from "./early.js?v=3";
-import { createMiddle, drawChoice, middleStory, prepareTrayLineup } from "./middle.js?v=5";
-import { createEndings, endingStory } from "./endings.js?v=3";
+import { createMiddle, drawChoice, middleStory, prepareTrayLineup } from "./middle.js?v=6";
+import { createEndings, endingStory } from "./endings.js?v=6";
 
 const byId = (id) => document.getElementById(id);
 const ui = {
   app: byId("app"), hud: byId("hud"), clock: byId("clock"), pause: byId("pause"),
   progress: byId("progress"), heading: byId("stage-heading"), panel: byId("panel"),
   canvas: byId("game-canvas"), overlay: byId("board-overlay"), message: byId("visual-message"),
+  rhythmKeys: byId("rhythm-keys"),
   status: byId("status"), action: byId("action"), hint: byId("action-hint"),
   meter: byId("action-meter"), start: byId("start"),
 };
@@ -20,6 +21,7 @@ const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
 const boardStages = new Set(["roads", "sort"]);
 const readySeconds = 1.07;
 const keyPoint = { x: 320, y: 180, source: "keyboard" };
+const rhythmButtons = [...ui.rhythmKeys.querySelectorAll("button")];
 
 loadGame().then(run).catch((error) => {
   console.error(error);
@@ -106,11 +108,8 @@ function run(assets) {
     ui.action.disabled = !active || !actionAllowed;
     const rhythmActive = current?.id === "body" && ui.app.dataset.rhythmMode === "running";
     ui.action.hidden = Boolean(board || rhythmActive);
-    const canvasInput = active && rhythmActive;
-    ui.canvas.tabIndex = canvasInput ? 0 : -1;
-    ui.canvas.setAttribute("aria-hidden", String(!canvasInput));
-    if (canvasInput) ui.canvas.setAttribute("aria-label", "몸속 리듬 스와이프 화면");
-    else ui.canvas.removeAttribute("aria-label");
+    ui.rhythmKeys.hidden = !playing || !rhythmActive;
+    for (const button of rhythmButtons) button.disabled = !active || !rhythmActive;
   }
 
   function show(next, focusTarget) {
@@ -191,6 +190,7 @@ function run(assets) {
     ui.hint.hidden = boardStages.has(id);
     ui.app.dataset.stage = id;
     delete ui.app.dataset.rhythmMode;
+    showRhythmFeedback(-1);
 
     const api = {
       overlay: ui.overlay,
@@ -206,9 +206,10 @@ function run(assets) {
       rhythmMode(mode) {
         ui.app.dataset.rhythmMode = mode;
         updateInputAvailability();
-        if (mode === "running") focus(ui.canvas);
+        if (mode === "running") focus(rhythmButtons[0]);
         if (mode === "retry") focus(ui.action);
       },
+      rhythmFeedback: showRhythmFeedback,
       rhythmResult(stats) { stage.rhythmStats = stats; },
       action(label, hint) {
         byId("action-label").textContent = label;
@@ -341,10 +342,10 @@ function run(assets) {
     rhythmResult.hidden = !rhythmStats;
     if (rhythmStats) {
       const { hits, perfect, bestCombo, total } = rhythmStats;
-      rhythmResult.textContent = `박자 ${hits}/${total} · 퍼펙트 ${perfect} · 최고 ${bestCombo}콤보`;
+      rhythmResult.textContent = `포도당 ${hits}/${total} · 퍼펙트 ${perfect} · 최고 ${bestCombo}콤보`;
     }
     const other = byId("other-ending");
-    other.textContent = id === "body" ? "잔반 굴리기 체험하기" : "몸속 리듬 택배 체험하기";
+    other.textContent = id === "body" ? "잔반 굴리기 체험하기" : "전분 소화 리듬 체험하기";
     byId("learning").open = false;
     const cards = education.cards.filter((card) => card.after !== "fork" || card.before === id);
     byId("learning-copy").replaceChildren(...[...cards, ending].map(learningEntry));
@@ -374,6 +375,12 @@ function run(assets) {
     });
     block.append(heading, text, sources);
     return block;
+  }
+
+  function showRhythmFeedback(lane, rating = "") {
+    for (const [index, button] of rhythmButtons.entries()) {
+      button.dataset.feedback = index === lane ? rating : "";
+    }
   }
 
   function canControl() {
@@ -409,9 +416,23 @@ function run(assets) {
     current?.scene?.cancel?.();
   }
 
+  for (const [lane, button] of rhythmButtons.entries()) {
+    const hit = () => {
+      if (canControl() && current.id === "body" && !ui.rhythmKeys.hidden) current.scene.hitLane(lane);
+    };
+    button.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      hit();
+    });
+    button.addEventListener("click", (event) => {
+      if (event.detail === 0) hit();
+    });
+  }
+
   for (const target of [ui.canvas, ui.action]) {
     target.addEventListener("pointerdown", (event) => {
-      if (!canControl() || input || !event.isPrimary || event.button !== 0) return;
+      if (!canControl() || input || !event.isPrimary || event.button !== 0 || (target === ui.canvas && current.id === "body")) return;
       event.preventDefault();
       input = { id: event.pointerId, target };
       target.setPointerCapture(event.pointerId);
@@ -443,8 +464,12 @@ function run(assets) {
       else pause();
       return;
     }
-    if (!canControl() || (event.target.closest?.("button") && event.target !== ui.action)) return;
+    if (!canControl()) return;
+    const button = event.target.closest?.("button");
+    const rhythmKey = button && ui.rhythmKeys.contains(button);
+    if (button && button !== ui.action && !rhythmKey) return;
     if (event.code === "Space") {
+      if (rhythmKey) return;
       event.preventDefault();
       if (input || event.repeat) return;
       input = { id: "space" };
@@ -486,7 +511,7 @@ function run(assets) {
       if (current.timingStarted) current.activeSince = performance.now();
       current.scene.resume?.();
       if (boardStages.has(current.id)) focus(ui.overlay.querySelector("button:not(:disabled)"));
-      else focus(ui.action.hidden ? ui.canvas : ui.action);
+      else focus(ui.action.hidden ? rhythmButtons[0] : ui.action);
     } else if (previous.name === "education") focus(byId("education-title"));
     else if (previous.name === "choice") focus(byId("choose-body"));
   }
@@ -541,7 +566,7 @@ function run(assets) {
         frameState.story.draw(g, frameState.elapsed);
         break;
       case "choice":
-        drawChoice(g, trayLineup, motionQuery.matches ? 0 : frameState.elapsed);
+        drawChoice(g, motionQuery.matches ? 0 : frameState.elapsed);
         break;
       case "paused":
         draw(suspended);

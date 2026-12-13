@@ -260,22 +260,23 @@ function cafeteria(g, cameraX = 0) {
 
 const JUMP_PROJECTION = 1.28;
 const WALKER_HEIGHT = 137;
+const GOAL_TRAY = { halfWidth: 45 / JUMP_PROJECTION };
 const WALKERS = [
   'student_mint', 'student_peach', 'student_blue', 'student_gold',
-  'student_coral', 'student_teal', 'student_lavender', 'kanu'
+  'student_coral', 'student_teal', 'student_lavender'
 ];
 
 export function prepareTrayLineup(frames) {
-  return WALKERS.map(id => {
+  const students = WALKERS.map(id => {
     const { content, tray, feet, bodyHeight, walkFrames } = frames[id];
-    const height = id === 'kanu' ? 113 : WALKER_HEIGHT;
-    const scale = height / bodyHeight;
+    const scale = WALKER_HEIGHT / bodyHeight;
     return {
       id, content, tray, feet, scale, walkFrames,
       anchorX: (tray.left + tray.right) / 2,
       halfWidth: (tray.right - tray.left) * scale / (2 * JUMP_PROJECTION),
     };
   });
+  return [...students, GOAL_TRAY];
 }
 
 function drawTrayBearer(g, actor, x, y, zoom = 1, time = 0) {
@@ -288,6 +289,23 @@ function drawTrayBearer(g, actor, x, y, zoom = 1, time = 0) {
   g.rect(feetX - 24 * zoom, feetY, 48 * zoom, 4, '#426c635e');
   const pose = actor.walkFrames?.[Math.floor(time * 8) % actor.walkFrames.length] ?? actor.id;
   g.prop('jumpWalkers', pose, left, top, content.w * scale, content.h * scale);
+}
+
+function drawGoalTable(g, x, y, scale = 1) {
+  const part = (left, top, w, h, color) => g.rect(x + left * scale, y + top * scale, w * scale, h * scale, color);
+  part(-54, 112, 455, 7, '#426c634d');
+  part(-26, 41, 421, 17, '#5f776e');
+  part(-23, 42, 418, 8, '#93a28f');
+  part(-53, 21, 15, 93, '#4c625c');
+  part(-50, 24, 5, 88, '#8f9c8e');
+  part(126, 22, 13, 90, '#4c625c');
+  part(129, 25, 4, 85, '#8f9c8e');
+  g.prop('kanuGoal', 'seated', x - 19 * scale, y - 110 * scale, 126 * scale, 126 * scale);
+  part(-58, 6, 460, 15, '#644e45');
+  part(-55, 7, 457, 9, '#f6dca5');
+  part(-55, 16, 457, 7, '#cb9669');
+  part(-54, 23, 456, 4, '#664f44');
+  g.prop('kanuGoal', 'tray', x - 52 * scale, y - 12 * scale, 104 * scale, 25 * scale);
 }
 
 function softSpark(g, x, y, size, color) {
@@ -307,25 +325,26 @@ function landingLine(g, x, y, halfWidth, ready) {
 function drawTrayJump(g, data, lineup, state) {
   const {palette: p} = g;
   cafeteria(g, state.camera);
-  const offset = (state.doneTime ?? 0) * data.baseSpeed;
-  const screen = x => 143 + (x - state.camera + offset - 143) * JUMP_PROJECTION;
-  const stepTime = state.reduced ? 0 : state.time + (state.doneTime ?? 0);
-  for (let tray = state.centers.length - 1; tray >= 0; tray--) {
+  const screen = x => 143 + (x - state.camera - 143) * JUMP_PROJECTION;
+  const stepTime = state.reduced || state.goalVisible ? 0 : state.time;
+  const goal = state.centers.length - 1;
+  for (let tray = goal - 1; tray >= 0; tray--) {
     const x = screen(state.centers[tray]);
     if (x < -100 || x > 780) continue;
     drawTrayBearer(g, lineup[tray], x, state.surfaces[tray], 1, stepTime);
   }
+  if (state.goalVisible) drawGoalTable(g, screen(state.centers[goal]), state.surfaces[goal]);
   const next = state.index + 1;
   g.rect(13, 13, 102, 31, '#2e473ae8');
   g.text('식판 ' + (state.index + 1) + '/' + state.centers.length, 64, 34, {size: 18, align: 'center', color: p.milk});
   if (next < state.centers.length) {
     const x = screen(state.centers[next]);
     landingLine(g, x, state.surfaces[next], lineup[next].halfWidth * JUMP_PROJECTION, state.onTarget);
-    if (lineup[next].id === 'kanu') {
-      const labelX = clamp(x + 37, 36, 602);
-      const labelY = state.surfaces[next] - 58;
-      g.rect(labelX - 25, labelY - 18, 50, 23, '#fff8db');
-      g.text('까누', labelX, labelY - 2, { size: 15, align: 'center', color: p.ink });
+    if (next === goal) {
+      const labelX = clamp(x + 34, 36, 602);
+      const labelY = state.surfaces[next] - 117;
+      g.rect(labelX - 25, labelY - 19, 50, 24, '#fff8db');
+      g.text('골인', labelX, labelY - 2, { size: 16, align: 'center', color: p.ink });
     }
   }
 
@@ -357,19 +376,24 @@ function drawTrayJump(g, data, lineup, state) {
 }
 
 function createTrayJump(api, data, lineup) {
+  const goal = lineup.length - 1;
+  let fixedCenters = null;
+
   function positionsAt(time) {
+    if (fixedCenters) return fixedCenters;
     let center = data.firstX + time * data.baseSpeed;
     const centers = [center];
-    for (const [i, gap] of data.gaps.entries()) {
-      center += gap;
+    for (let i = 0; i < goal - 1; i++) {
+      center += data.gaps[i];
       const sway = Math.sin(time * (1.5 - i * .07) + i * .71) * data.gapSwing[i];
       centers.push(center + sway);
     }
+    centers.push(centers.at(-1) + data.gaps.at(-1));
     return centers;
   }
 
   const surfaceAt = (index, time) => data.surfaceY[index] + (
-    api.reducedMotion ? 0 : Math.sin(time * 11 + index * 1.7) * 1.5
+    api.reducedMotion || fixedCenters || index === goal ? 0 : Math.sin(time * 11 + index * 1.7) * 1.5
   );
   let centers = positionsAt(0);
   let x = centers[0];
@@ -386,14 +410,14 @@ function createTrayJump(api, data, lineup) {
   let onTarget = false;
   const jumpPower = () => lerp(data.verticalSpeed[0], data.verticalSpeed[1], charge / data.maxHoldSeconds);
   const jumpHint = () => {
-    if (lineup[index + 1]?.id === 'kanu') return '마지막은 까누! 머리에 얹은 식판까지 뛰어요.';
+    if (index + 1 === goal) return '식탁 위 까누의 식판에 착지하면 골인!';
     const distance = data.gaps[index];
     return distance > 138 ? '다음 식판은 멀어요. 조금 더 길게 눌러요.' : '다음 식판은 가까워요. 짧게 눌러요.';
   };
   const sceneState = () => ({
     centers, surfaces: centers.map((_, i) => surfaceAt(i, time)),
     x, y, camera, time, charging, charge, mode, index, recovery, landed, onTarget,
-    reduced: api.reducedMotion
+    reduced: api.reducedMotion, goalVisible: fixedCenters !== null
   });
   api.action('꾹 눌러 점프 준비', '식판 테두리가 초록색일 때 손을 떼요.');
   api.status(jumpHint());
@@ -418,12 +442,13 @@ function createTrayJump(api, data, lineup) {
 
   function land() {
     index++;
+    if (index === goal - 1) fixedCenters = centers;
     x = centers[index];
     y = surfaceAt(index, time);
     mode = 'ground';
     landed = 0.23;
-    if (index === centers.length - 1) {
-      api.status('까누의 마지막 식판에 착지!');
+    if (index === goal) {
+      api.status('까누의 식판에 착지! 골인!');
       api.setMeter(1);
       api.finish();
     } else {
@@ -494,7 +519,8 @@ function createTrayJump(api, data, lineup) {
         }
       }
 
-      camera = lerp(camera, x - 143, Math.min(1, dt * 5));
+      const cameraTarget = fixedCenters ? centers[goal] - 143 - (470 - 143) / JUMP_PROJECTION : x - 143;
+      camera = lerp(camera, cameraTarget, Math.min(1, dt * 5));
     },
     press() {
       if (mode !== 'ground' || index === centers.length - 1) return;
@@ -547,12 +573,12 @@ export function middleStory(id, lineup) {
   return {duration: 1.16, draw: (g, time) => drawImagine(g, time, lineup), caption: () => '회오리 감자의 상상 속에서, 식판이 점프대가 돼요!'};
 }
 
-export function drawChoice(g, lineup, time = 0) {
+export function drawChoice(g, time = 0) {
   const {palette: p} = g;
   cafeteria(g);
   const x = 327;
-  const y = 151;
-  drawTrayBearer(g, lineup.at(-1), x, y, 1.38, time);
+  const y = 183;
+  drawGoalTable(g, x, y, 1.37);
   const offset = Math.sin(time * 3) * 3;
   softSpark(g, x - 74, y - 48 + offset, 5, p.lemon);
   softSpark(g, x + 76, y - 35 - offset, 4, p.milk);

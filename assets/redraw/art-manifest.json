@@ -607,6 +607,27 @@
         }
       }
     },
+    "kanuGoal": {
+      "image": "assets/redraw/kanu-table-goal.webp",
+      "frames": {
+        "seated": {
+          "content": {
+            "x": 0,
+            "y": 0,
+            "w": 176,
+            "h": 176
+          }
+        },
+        "tray": {
+          "content": {
+            "x": 184,
+            "y": 0,
+            "w": 152,
+            "h": 37
+          }
+        }
+      }
+    },
     "jumpWalkers": {
       "image": "assets/redraw/jump-tray-lineup-v2.webp",
       "frames": {
