@@ -14,16 +14,6 @@ function anchored(g, sheet, key, x, y, scale = 1, point) {
   g.sprite(sheet, key, x - anchor.x * scale, y - anchor.y * scale, scale);
 }
 
-function flipAnchored(g, sheet, key, x, y, scale, point) {
-  const {points} = g.frame(sheet, key);
-  const [scaleX, scaleY] = scale;
-  g.ctx.save();
-  g.ctx.translate(Math.round(x), Math.round(y));
-  g.ctx.scale(-1, 1);
-  g.sprite(sheet, key, -points[point].x * scaleX, -points[point].y * scaleY, scale);
-  g.ctx.restore();
-}
-
 function linePixels(g, x1, y1, x2, y2, thickness, color, stride = 2) {
   const distance = Math.hypot(x2 - x1, y2 - y1);
   const segments = Math.max(1, Math.ceil(distance / stride));
@@ -35,12 +25,16 @@ function linePixels(g, x1, y1, x2, y2, thickness, color, stride = 2) {
 }
 
 function kitchen(g) {
-  const p = g.palette;
   g.background(SERVE);
-  g.rect(0, 230, ROOM_WIDTH, 5, p.lightMetal);
-  g.rect(0, 235, ROOM_WIDTH, 4, p.shadow);
-  g.rect(0, 239, ROOM_WIDTH, 63, p.metal);
-  g.rect(0, 300, ROOM_WIDTH, 4, p.shadow);
+  g.rect(0, 230, ROOM_WIDTH, 4, '#f9dec4');
+  g.rect(0, 234, ROOM_WIDTH, 3, '#693e3d');
+  g.rect(0, 237, ROOM_WIDTH, 61, '#a88882');
+  for (let x = 18; x < ROOM_WIDTH; x += 104) {
+    g.rect(x, 241, 95, 50, '#af958c');
+    g.rect(x, 290, 95, 4, '#846865');
+    g.rect(x + 8, 250, 5, 31, '#c2aaa0');
+  }
+  g.rect(0, 298, ROOM_WIDTH, 5, '#765653');
 }
 
 function pot(g, x, base, width) {
@@ -94,7 +88,8 @@ function drawCook(g, time, reduced) {
   kitchen(g);
   pot(g, 48, 224, 58);
   steam(g, 81, 173, time, reduced);
-  anchored(g, SERVE, `cook_${beat === 1 && !reduced ? Math.floor(time * 8) % 2 : Number(beat > 1)}`, 206, 168, 3.1);
+  const cook = beat === 3 ? 'cook_happy' : beat === 0 ? 'cook_idle' : 'cook_prep';
+  g.prop('lunchPeople', cook, 160, 68, 94, 170);
   prepCounter(g);
 
   if (beat === 0) {
@@ -146,18 +141,17 @@ const SERVE_SCALE = 2.65;
 
 function servingStudent(g, targetX, walkTime, filled = false) {
   const {palette: p} = g;
-  const studentFrame = `serving_student_${Math.floor(walkTime * 1000 / 145) % 3}`;
-  const trayFrame = filled ? 'tray_filled' : 'tray_awaiting';
-  const targetPoint = g.frame(SERVE, trayFrame).points.serving_target;
-  const rightEdge = targetX + (89 - targetPoint.x) * SERVE_SCALE;
-  const gripY = TARGET_Y + (46 - targetPoint.y) * SERVE_SCALE;
-  flipAnchored(g, SERVE, studentFrame, rightEdge + 3, gripY, [3.45, 3.85], 'hands');
-  anchored(g, SERVE, trayFrame, targetX, TARGET_Y, SERVE_SCALE, 'serving_target');
-  g.rect(rightEdge - 4, gripY + 1, 15, 8, p.deep);
-  g.rect(rightEdge - 3, gripY, 13, 6, p.skin);
-  g.rect(rightEdge + 4, gripY - 3, 5, 5, p.skin);
-  g.rect(rightEdge - 15, gripY - 37, 11, 7, p.deep);
-  g.rect(rightEdge - 14, gripY - 37, 9, 4, p.skin);
+  const walk = Math.floor(walkTime * 7) % 2;
+  const person = filled ? 'student_step' : walk ? 'student_mint' : 'student_step';
+  const trayWidth = 76 * SERVE_SCALE;
+  const trayHeight = trayWidth * 0.59;
+  const trayLeft = targetX - trayWidth * 0.75;
+  const handX = trayLeft + trayWidth - 6;
+  const bob = walk ? 2 : 0;
+  g.prop('lunchPeople', person, handX - 3, TARGET_Y - 91 + bob, 85, 150);
+  g.prop('lunchProps', filled ? 'tray_food' : 'tray_empty',
+    trayLeft, TARGET_Y - trayHeight * 0.67 + bob, trayWidth, trayHeight);
+  g.rect(handX, TARGET_Y + 7 + bob, 10, 5, p.skin);
 }
 
 function drawServe(g, state) {
@@ -169,16 +163,21 @@ function drawServe(g, state) {
   const ladleScale = 3.5;
   const ladleY = storyTime > 0 ? 165 + Math.max(0, 1 - storyTime * 5) * 19 : state.held ? 183 : 169;
 
-  anchored(g, SERVE, state.held ? 'cook_1' : 'cook_0', 125, 151, 3.25);
   const ladleName = state.filled ? 'ladle_empty' : 'ladle_loaded';
   const ladle = g.frame(SERVE, ladleName);
   const handX = DROP_X + (ladle.points.grip.x - ladle.points.drop.x) * ladleScale;
   const handY = ladleY + (ladle.points.grip.y - ladle.points.drop.y) * ladleScale;
-  linePixels(g, 156, 155, handX, handY, 15, p.deep);
-  linePixels(g, 156, 154, handX, handY - 1, 10, p.skin);
-  linePixels(g, 155, 157, 176, 145, 13, p.white);
-  anchored(g, SERVE, ladleName, DROP_X, ladleY, ladleScale, 'drop');
-  g.rect(handX - 4, handY - 4, 10, 7, p.white);
+  g.ctx.save();
+  g.ctx.beginPath();
+  g.ctx.rect(0, 0, ROOM_WIDTH, 231);
+  g.ctx.clip();
+  if (storyTime > 0.23) {
+    g.prop('lunchPeople', 'cook_happy', handX - 97, 61, 99, 176);
+  } else {
+    g.prop('lunchPeople', 'cook_reach', handX - 111, handY - 98, 113, 175);
+  }
+  g.ctx.restore();
+  if (storyTime <= 0.23) anchored(g, SERVE, ladleName, DROP_X, ladleY, ladleScale, 'drop');
 
   const targetX = state.x + Math.max(0, storyTime - 0.24) * 198;
   servingStudent(g, targetX, state.time + storyTime, state.filled);
@@ -259,34 +258,20 @@ function cafeteria(g, cameraX = 0) {
   g.background(JUMP, Math.sin(cameraX / 180) * 10);
 }
 
-const WALK_FRAMES = [135, 150, 125];
-const WALKERS = ['a', 'b', 'c'];
+const WALKERS = ['student_mint', 'student_peach', 'student_blue'];
 
 function trayStudent(g, screenX, y, index, time, halfWidth, projection = 1) {
   const {palette: p} = g;
-  const tray = g.frame(JUMP, 'held_tray');
-  const {surface_start: start, surface_end: end, grip} = tray.points;
-  const scale = halfWidth * 2 / (end.x - start.x);
-  const scaleX = scale * projection;
-  const trayLeft = screenX - ((start.x + end.x) / 2) * scaleX;
-  const trayTop = y - start.y * scale;
-  const gripX = trayLeft + grip.x * scaleX;
-  const gripY = trayTop + grip.y * scale;
-  const step = Math.floor(time * 1000 / WALK_FRAMES[index]) % 3;
-  const student = `student_${WALKERS[index]}_walk_${step}`;
-  const frames = g.frame(JUMP, student);
-  const studentScale = 2.50;
-  const left = gripX - frames.points.hands.x * studentScale;
-  const top = gripY - frames.points.hands.y * studentScale;
-  const feetX = left + frames.points.feet.x * studentScale;
-  const feetY = top + frames.points.feet.y * studentScale;
-
-  g.rect(feetX - 29, feetY + 1, 57, 3, p.cool);
-  g.rect(feetX - 22, feetY + 4, 49, 2, p.cool);
-  g.sprite(JUMP, student, left, top, studentScale);
-  g.sprite(JUMP, 'held_tray', trayLeft, trayTop, [scaleX, scale]);
-  g.rect(gripX - 4, gripY + 2, 11, 4, p.skin);
-  g.rect(gripX + 1, gripY, 6, 4, p.skin);
+  const trayWidth = halfWidth * projection * 2 + 14;
+  const phase = (Math.floor(time * (index === 0 ? 7 : 6) + index) % 4);
+  const person = index === 0 && phase % 2 ? 'student_step' : WALKERS[index];
+  const bob = phase % 2 ? 2 : 0;
+  const handX = screenX + trayWidth / 2 - 14;
+  const feetY = y + 60;
+  g.rect(handX + 4, feetY, 49, 4, '#426c635e');
+  g.prop('lunchPeople', person, handX, feetY - 114 + bob, 67, 112);
+  g.prop('lunchProps', 'tray_food', screenX - trayWidth / 2, y - 5, trayWidth, trayWidth * 0.36);
+  g.rect(handX + 4, y + 9, 9, 5, p.skin);
 }
 
 function softSpark(g, x, y, size, color) {
@@ -294,16 +279,21 @@ function softSpark(g, x, y, size, color) {
   g.rect(x - 1, y - size, 3, 2 * size + 2, color);
 }
 
-function landingLine(g, x, y, halfWidth, projection) {
+function landingLine(g, x, y, halfWidth, projection, ready) {
   const {palette: p} = g;
   const glow = g.frame(JUMP, 'tray_edge_glow');
   const scale = (halfWidth * 2) / 50;
   const scaleX = scale * projection;
   g.sprite(JUMP, 'tray_edge_glow', x - glow.origin.x * scaleX, y + 2 - glow.origin.y * scale, [scaleX, scale]);
   halfWidth *= projection;
-  g.rect(x - halfWidth, y - 2, halfWidth * 2, 2, p.lemon);
-  g.rect(x - halfWidth, y - 5, 3, 7, p.lemon);
-  g.rect(x + halfWidth - 2, y - 5, 3, 7, p.lemon);
+  const color = ready ? '#c8ff86' : p.lemon;
+  g.rect(x - halfWidth, y - 2, halfWidth * 2, ready ? 5 : 3, color);
+  g.rect(x - halfWidth, y - 7, 4, 10, color);
+  g.rect(x + halfWidth - 3, y - 7, 4, 10, color);
+  if (ready) {
+    softSpark(g, x - halfWidth + 7, y - 13, 5, color);
+    softSpark(g, x + halfWidth - 7, y - 13, 5, color);
+  }
 }
 
 function drawTrayJump(g, data, state) {
@@ -316,9 +306,11 @@ function drawTrayJump(g, data, state) {
     trayStudent(g, screen(state.centers[tray]), data.surfaceY[tray], tray, state.time + (state.doneTime ?? 0), data.halfSurfaceWidth, projection);
   }
   const next = state.index + 1;
-  if (next < state.centers.length) landingLine(g, screen(state.centers[next]), data.surfaceY[next], data.halfSurfaceWidth, projection);
+  if (next < state.centers.length) {
+    landingLine(g, screen(state.centers[next]), data.surfaceY[next], data.halfSurfaceWidth, projection, state.onTarget);
+  }
 
-  const scale = 1.7;
+  const scale = 2.05;
   const playerX = screen(state.x);
   const frame = state.mode === 'air' ? 'spiral_jump'
     : state.mode === 'miss' ? 'spiral_land'
@@ -331,16 +323,27 @@ function drawTrayJump(g, data, state) {
   if (state.landed > 0) {
     const puff = Math.min(2, Math.max(0, Math.floor((0.23 - state.landed) / 0.08)));
     anchored(g, JUMP, `jump_puff_${puff}`, playerX - 20, state.y - 6, 1.6);
+    if (!state.reduced) {
+      softSpark(g, playerX - 33, state.y - 23 - puff * 5, 4, p.lemon);
+      softSpark(g, playerX + 29, state.y - 17 - puff * 4, 5, '#c8ff86');
+    }
   }
   if (state.charging) {
     const fill = clamp(state.charge / data.maxHoldSeconds, 0, 1);
-    g.rect(playerX - 26, state.y - 67, 52, 8, p.deep);
-    g.rect(playerX - 24, state.y - 65, 48 * fill, 4, p.lemon);
+    g.rect(playerX - 26, state.y - 79, 52, 8, p.deep);
+    g.rect(playerX - 24, state.y - 77, 48 * fill, 4, state.onTarget ? '#c8ff86' : p.lemon);
   }
 }
 
 function createTrayJump(api, data) {
-  let centers = [data.firstX, data.firstX + data.gaps[0], data.firstX + data.gaps[0] + data.gaps[1]];
+  function positionsAt(time) {
+    const first = data.firstX + time * data.baseSpeed;
+    const second = first + data.gaps[0] + Math.sin(time * 1.5) * data.gapSwing[0];
+    const third = second + data.gaps[1] + Math.sin(time * 1.15 + 0.7) * data.gapSwing[1];
+    return [first, second, third];
+  }
+
+  let centers = positionsAt(0);
   let x = centers[0];
   let y = data.surfaceY[0];
   let camera = -54;
@@ -352,10 +355,28 @@ function createTrayJump(api, data) {
   let velocityY = 0;
   let recovery = 0;
   let landed = 0;
+  let onTarget = false;
+  const jumpPower = () => lerp(data.verticalSpeed[0], data.verticalSpeed[1], charge / data.maxHoldSeconds);
+  const jumpHint = () => index === 0 ? '가까운 식판에는 짧게 눌러요.' : '먼 식판에는 오래 눌러요.';
+  const sceneState = () => ({
+    centers, x, y, camera, time, charging, charge, mode, index, recovery, landed, onTarget,
+    reduced: api.reducedMotion
+  });
+  api.action('꾹 눌러 점프 준비', '식판 테두리가 초록색일 때 손을 떼요.');
+  api.status(jumpHint());
 
-  const sceneState = () => ({centers, x, y, camera, time, charging, charge, mode, index, recovery, landed, reduced: api.reducedMotion});
-  api.action('점프 준비', '누르고 있다가 놓기');
-  api.status('가까운 두 번째 식판에는 조금만 눌렀다가 놓으세요.');
+  function updateAim() {
+    const rise = y - data.surfaceY[index + 1];
+    const power = jumpPower();
+    const discriminant = power ** 2 - 2 * data.gravity * rise;
+    const flightTime = (power + Math.sqrt(Math.max(0, discriminant))) / data.gravity;
+    const futureTray = positionsAt(time + flightTime)[index + 1];
+    const projectedX = x + data.forwardSpeed * flightTime;
+    const ready = discriminant >= 0 && Math.abs(projectedX - futureTray) < data.halfSurfaceWidth - 3;
+    if (ready === onTarget) return;
+    onTarget = ready;
+    api.status(onTarget ? '착지할 수 있어요. 지금 손을 떼세요!' : jumpHint());
+  }
 
   function land() {
     index++;
@@ -369,7 +390,7 @@ function createTrayJump(api, data) {
       api.finish();
     } else {
       api.setActionEnabled(true);
-      api.status('마지막 식판은 더 멀어요. 충분히 눌러 점프하세요.');
+      api.status('찰칵! 마지막 식판에는 오래 눌러요.');
     }
   }
 
@@ -409,16 +430,14 @@ function createTrayJump(api, data) {
       time += dt;
       landed = Math.max(0, landed - dt);
       const previousCenters = centers;
-      const first = data.firstX + time * data.baseSpeed;
-      const second = first + data.gaps[0] + Math.sin(time * 1.5) * data.gapSwing[0];
-      const third = second + data.gaps[1] + Math.sin(time * 1.15 + 0.7) * data.gapSwing[1];
-      centers = [first, second, third];
+      centers = positionsAt(time);
 
       if (mode === 'ground') {
         x = centers[index];
         if (charging) {
           charge = Math.min(data.maxHoldSeconds, charge + dt);
           api.setMeter(charge / data.maxHoldSeconds);
+          updateAim();
         }
       } else if (mode === 'air') {
         jumpStep(dt, previousCenters);
@@ -443,12 +462,15 @@ function createTrayJump(api, data) {
       if (!charging || mode !== 'ground') return;
       charging = false;
       mode = 'air';
-      velocityY = -lerp(data.verticalSpeed[0], data.verticalSpeed[1], charge / data.maxHoldSeconds);
+      velocityY = -jumpPower();
+      onTarget = false;
       charge = 0;
       api.setMeter(0);
       api.setActionEnabled(false);
     },
     cancel() {
+      onTarget = false;
+      if (charging) api.status(jumpHint());
       charge = 0;
       charging = false;
       api.setMeter(0);
@@ -485,14 +507,14 @@ export function middleStory(id) {
 export function drawChoice(g, time = 0) {
   const {palette: p} = g;
   cafeteria(g);
-  anchored(g, JUMP, 'student_a_walk_0', 364, 205, 3.0);
+  g.prop('lunchPeople', 'student_mint', 327, 62, 109, 190);
   g.rect(115, 228, 407, 111, p.woodEdge);
   g.rect(115, 225, 407, 101, p.wood);
   g.rect(115, 225, 407, 5, p.milk);
   g.rect(115, 325, 407, 4, p.deep);
   g.rect(138, 337, 13, 23, p.woodEdge);
   g.rect(487, 337, 13, 23, p.woodEdge);
-  anchored(g, SERVE, 'tray_filled', 311, 273, 2.35);
+  g.prop('lunchProps', 'tray_food', 211, 223, 200, 118);
   anchored(g, COMMON, 'table_spoon', 476, 268, 1.2);
   anchored(g, COMMON, 'milk_carton_open', 168, 252, 1.5);
   const offset = Math.sin(time * 3) * 2;

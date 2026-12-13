@@ -19,13 +19,17 @@ async function readImage(url) {
 
 export async function loadGame() {
   const [levels, education, catalog, redraw] = await Promise.all([
-    readJson(new URL("content/levels.json", project)),
+    readJson(new URL("content/levels.json?v=2", project)),
     readJson(new URL("content/education.json", project)),
     readJson(new URL("catalog.json", atlasRoot)),
-    readJson(new URL("assets/redraw/art-manifest.json", project)),
+    readJson(new URL("assets/redraw/art-manifest.json?v=2", project)),
   ]);
-  const imagesByPath = async entries => Object.fromEntries(await Promise.all(
-    Object.entries(entries).map(async ([id, { image }]) => [id, await readImage(new URL(image, project))])
+  const imagesByPath = async (entries, refresh = false) => Object.fromEntries(await Promise.all(
+    Object.entries(entries).map(async ([id, { image }]) => {
+      const url = new URL(image, project);
+      if (refresh) url.searchParams.set("v", "2");
+      return [id, await readImage(url)];
+    })
   ));
   const [sheets, redrawnImages, backgrounds] = await Promise.all([
     Promise.all(catalog.sheets.map(async ({ id, atlas, sheet }) => {
@@ -36,7 +40,7 @@ export async function loadGame() {
       return [id, { metadata, image }];
     })),
     imagesByPath(redraw.atlases),
-    imagesByPath(redraw.backgrounds),
+    imagesByPath(redraw.backgrounds, true),
   ]);
   return { levels, education, palette: catalog.colorPalette, sheets: Object.fromEntries(sheets),
     redraw, redrawnImages, backgrounds };
@@ -95,6 +99,11 @@ export function graphics(canvas, assets) {
       const pad = Math.abs(pan);
       ctx.drawImage(assets.backgrounds[id], -pad + pan, 0, WIDTH + 2 * pad, HEIGHT);
     },
+    prop(atlas, name, x, y, width, height) {
+      const { x: u, y: v, w, h } = assets.redraw.atlases[atlas].frames[name].content;
+      ctx.drawImage(assets.redrawnImages[atlas], u, v, w, h, Math.round(x), Math.round(y),
+        Math.round(width), Math.round(height));
+    },
     sprite(sheet, name, x, y, scale = 1) {
       const { image } = assets.sheets[sheet];
       const { x: u, y: v, w, h } = frame(sheet, name);
@@ -145,7 +154,10 @@ export function drawTitle(g, time, still) {
   g.background("01-crane");
   g.sprite("03-truck", "delivery_school", 472, 109, 1.94);
   g.sprite("03-truck", "truck_map_side", 474, 241, 2.85);
-  g.rect(233, 309, 169, 5, "#6b483c");
+  g.ctx.fillStyle = "#64422c65";
+  g.ctx.beginPath();
+  g.ctx.ellipse(315, 307, 100, 6, 0, 0, Math.PI * 2);
+  g.ctx.fill();
   const bob = still ? 0 : Math.round(Math.sin(time * 2.5) * 4);
   const face = !still && time % 4.8 > 4.65 ? "hero_blink" : "hero_idle";
   g.sprite("01-crane", face, 209, 118 + bob, 6.65);

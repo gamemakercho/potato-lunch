@@ -34,36 +34,17 @@ function check(g, x, y, color) {
 }
 
 function vesselBackdrop(g, time) {
-  const { ctx, rect } = g;
-  const wallAt = y => 317 + Math.round(5 * Math.sin(y / 108)) * 4;
+  const { ctx } = g;
   g.background(BODY);
-  rect(345, 0, 295, 360, 'rgba(62,28,74,.27)');
   ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  for (let y = 0; y < 360; y += 32) {
-    ctx.lineTo(wallAt(y) + 13, y);
-    ctx.lineTo(wallAt(y) + 13, y + 32);
-  }
-  ctx.lineTo(0, 384);
-  ctx.closePath();
-  ctx.clip();
-  for (let i = 0; i < 10; i++) {
-    const x = wrap(i * 62 - time * (25 + 4 * (i % 3)), 400) - 35;
-    if (x > 312) continue;
-    const y = 57 + ((i * 69) % 239);
-    ctx.globalAlpha = i % 2 ? .65 : .33;
+  ctx.globalAlpha = 0.38;
+  for (let i = 0; i < 8; i++) {
+    const x = wrap(i * 68 - time * (25 + 4 * (i % 3)), 410) - 30;
+    if (x > 345) continue;
+    const y = 52 + ((i * 69) % 258);
     centered(g, BODY, 'red_blood_cell', x, y, i % 3 === 0 ? 1.85 : 1.05);
-    ctx.globalAlpha = 1;
   }
   ctx.restore();
-  for (let y = 0; y < 360; y += 32) {
-    const wall = wallAt(y);
-    g.sprite(BODY, 'vessel_wall_edge', wall, y, 1);
-    rect(wall + 14, y, 12, 32, '#7c2149');
-    rect(wall + 11, y, 5, 32, '#cf4162');
-    rect(wall + 26, y, 4, 32, '#4b2148');
-  }
 }
 
 function body(api, data) {
@@ -101,12 +82,18 @@ function body(api, data) {
         rect(receiverX - 14, y + 23, 20, 5, '#ffd968');
         for (let x = 45; x < receiverX - 20; x += 17) rect(x, y, 6, 2, 'rgba(255,225,139,.33)');
       }
-      const frame = complete ? 'muscle_complete' : focus ? 'muscle_hit' : 'muscle_wait';
-      const { points } = g.frame(BODY, 'muscle_hit');
-      const scale = 2.25;
-      g.sprite(BODY, frame, receiverX - points.receiver.x * scale, y - points.receiver.y * scale, scale);
-      centered(g, BODY, complete ? 'energy_gauge_3' : 'energy_gauge_0', 568, y, 1.6);
-      if (complete) check(g, 593, y - 7, '#aff197');
+      rect(receiverX - 4, y - 26, 200, 53, focus ? '#623347b8' : '#4a365394');
+      rect(receiverX, y - 1, 14, 3, complete ? '#b9ed82' : focus ? '#ffd968' : '#efb3c2');
+      g.ctx.save();
+      if (!focus && !complete) g.ctx.globalAlpha = 0.7;
+      g.prop('lunchProps', 'muscle', receiverX + 12, y - 24, 119, 53);
+      g.ctx.restore();
+      const cellMeterX = receiverX + 144;
+      rect(cellMeterX, y - 6, 40, 12, '#372840');
+      for (let unit = 0; unit < 3; unit++) {
+        rect(cellMeterX + 3 + unit * 12, y - 3, 10, 6, complete ? '#bded84' : '#77576c');
+      }
+      if (complete) check(g, receiverX + 201, y - 7, '#aff197');
     }
 
     const x = positionX();
@@ -126,7 +113,7 @@ function body(api, data) {
       const flight = clamp(shot.time / flightSeconds, 0, 1);
       const p = lerp(shot.x, receiverX, flight);
       rect(p - 25, shot.y - 2, 27, 4, '#ffc34d');
-      centered(g, BODY, 'glucose_parcel_' + Math.floor(shot.time / .07) % 3, p, shot.y, 1.7);
+      g.prop('lunchProps', 'glucose', p - 17, shot.y - 17, 36, 33);
     }
     if (feedback?.hit) {
       for (let i = 0; i < 7; i++) {
@@ -305,7 +292,7 @@ function waste(api, data) {
       centered(g, WASTE, scrapFrames[i], world - camera, y, 1.15);
     }
     const bin = wrapperEnd + 44 - camera;
-    centered(g, WASTE, 'packing_bin', bin, 326, 1.5);
+    g.prop('lunchProps', 'mint_bin', bin - 36, 303, 72, 38);
     if (!wrapperCleared) {
       for (const world of [wrapperStart + 7, wrapperMid + 3, wrapperEnd - 7]) {
         centered(g, WASTE, 'wrapper_obstacle', world - camera, floor(world) - 12, 1.15);
@@ -319,7 +306,8 @@ function waste(api, data) {
     }
 
     g.sprite(WASTE, open ? 'plate_down' : 'plate_up', switchX - camera - 42, floor(switchX) - 22, [1.32, 1]);
-    centered(g, WASTE, open ? 'gate_open' : 'gate_closed', gateX - camera + 12, floor(gateX) - 55, 1.45);
+    const gateLeft = gateX - camera - 61;
+    g.prop('lunchProps', open ? 'gate_open' : 'gate_closed', gateLeft, floor(gateX) - 108, 150, 109);
     if (open) centered(g, WASTE, 'clear_signal', gateX - camera + 13, 166, 1.35);
   }
 
@@ -343,7 +331,15 @@ function waste(api, data) {
           rect(viewX - 43 - i * 8, feet - 28 + i * 6, 8 + i * 3, 2, '#f8e9b4');
         }
       }
-      centered(g, WASTE, 'scrap_' + mass + '_roll_' + index, viewX, feet - radius, scale);
+      if (mass === 'large') {
+        g.ctx.save();
+        g.ctx.translate(Math.round(viewX), Math.round(feet - radius));
+        if (!api.reducedMotion) g.ctx.rotate(x / radius);
+        g.prop('lunchProps', 'scrap', -27, -28, 54, 54);
+        g.ctx.restore();
+      } else {
+        centered(g, WASTE, 'scrap_' + mass + '_roll_' + index, viewX, feet - radius, scale);
+      }
     }
     if (ready()) {
       for (let i = 0; i < 3; i++) spark(g, viewX + 23 + i * 9, feet - 58 + i * 7, '#ffe28d', 2);
@@ -457,16 +453,11 @@ const stories = {
 };
 
 function storyBase(g, bodyStory) {
-  const { rect, palette } = g;
-  const base = bodyStory ? palette.deep : palette.shadow;
-  const shadow = bodyStory ? palette.violet : palette.turquoise;
-  rect(0, 0, 640, 360, base);
-  for (let y = 12; y < 360; y += 22) {
-    for (let x = (y % 44 ? 8 : 20); x < 640; x += 24) rect(x, y, 2, 2, shadow);
-  }
-  rect(0, 72, 640, 216, shadow);
-  rect(0, 80, 640, 200, base);
-  rect(0, 273, 640, 5, shadow);
+  g.background(bodyStory ? BODY : WASTE);
+  g.rect(0, 0, 640, 360, bodyStory ? '#5d235e78' : '#264a3e6e');
+  g.rect(0, 99, 640, 167, bodyStory ? '#412e5088' : '#263c3e88');
+  g.rect(0, 99, 640, 3, bodyStory ? '#f8be9e' : '#b3d4a5');
+  g.rect(0, 264, 640, 3, bodyStory ? '#f8be9e' : '#b3d4a5');
 }
 
 function storyPanels(g, index, count, accent) {

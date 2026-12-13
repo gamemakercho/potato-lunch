@@ -1,7 +1,7 @@
-import { drawCard, drawTitle, graphics, icon, loadGame } from "./art.js";
-import { createEarly } from "./early.js";
-import { createMiddle, drawChoice, middleStory } from "./middle.js";
-import { createEndings, endingStory } from "./endings.js";
+import { drawCard, drawTitle, graphics, icon, loadGame } from "./art.js?v=2";
+import { createEarly } from "./early.js?v=2";
+import { createMiddle, drawChoice, middleStory } from "./middle.js?v=2";
+import { createEndings, endingStory } from "./endings.js?v=2";
 
 const byId = (id) => document.getElementById(id);
 const ui = {
@@ -18,7 +18,7 @@ const screens = {
 };
 const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
 const boardStages = new Set(["roads", "sort"]);
-const readySeconds = 1.75;
+const readySeconds = 1.07;
 const keyPoint = { x: 320, y: 180, source: "keyboard" };
 
 loadGame().then(run).catch((error) => {
@@ -56,7 +56,7 @@ function run(assets) {
   icon(byId("choose-body").querySelector("canvas"), assets, "07a-body", "glucose_idle");
   icon(byId("choose-waste").querySelector("canvas"), assets, "07b-waste", "residue_leaf");
   ui.panel.setAttribute("aria-busy", "false");
-  ui.start.textContent = "시작";
+  ui.start.textContent = "출발!";
   ui.start.disabled = false;
 
   function focus(element) {
@@ -115,6 +115,7 @@ function run(assets) {
     );
     ui.heading.hidden = !showStage;
     ui.hud.hidden = next.name === "title";
+    byId("title-masthead").hidden = next.name !== "title";
     ui.pause.hidden = !["playing", "cutscene"].includes(next.name);
     for (const [name, element] of Object.entries(screens)) element.hidden = name !== next.name;
     const activeIndex = current?.index ?? (next.name === "results" ? lastIndex + 1 : 0);

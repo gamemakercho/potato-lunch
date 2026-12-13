@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#301c35">
+  <meta name="theme-color" content="#f8edcb">
   <meta name="description" content="미향중 급식실로 달려가는 감자 한 알의 모바일 아케이드 게임.">
   <title>감자, 급식 갑니다!</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./js/game.js"></script>
+  <link rel="stylesheet" href="./style.css?v=2">
+  <script type="module" src="./js/game.js?v=2"></script>
 </head>
 <body>
   <main id="app" data-state="title">
@@ -23,6 +23,7 @@
       </div>
     </header>
     <section id="workspace" class="workspace" aria-label="게임">
+      <h1 id="title-masthead" class="title-masthead">감자, <strong>급식 갑니다!</strong></h1>
       <header id="stage-heading" class="stage-heading" hidden>
         <h2 id="stage-title"></h2>
         <p id="stage-instruction"></p>
@@ -34,8 +35,7 @@
       </div>
       <div id="panel" class="panel" aria-busy="true">
         <section id="title-screen" class="screen title-screen">
-          <h1>감자,<br><strong>급식 갑니다!</strong></h1>
-          <p>밭에서 미향중 식판까지.<br>감자 한 알과 급식길을 달려요.</p>
+          <p>감자 한 알의 여행이 시작돼요.<br>오늘 목적지는 미향중 식판!</p>
           <button id="start" class="button primary" type="button" disabled>불러오는 중</button>
           <p id="load-error" role="alert" hidden></p>
         </section>

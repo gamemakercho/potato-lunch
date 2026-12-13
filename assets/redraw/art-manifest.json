@@ -468,6 +468,144 @@
           }
         }
       }
+    },
+    "lunchProps": {
+      "image": "assets/redraw/lunch-props.webp",
+      "frames": {
+        "tray_empty": {
+          "content": {
+            "x": 9,
+            "y": 63,
+            "w": 206,
+            "h": 124
+          }
+        },
+        "tray_food": {
+          "content": {
+            "x": 231,
+            "y": 63,
+            "w": 206,
+            "h": 124
+          }
+        },
+        "mint_bin": {
+          "content": {
+            "x": 463,
+            "y": 80,
+            "w": 184,
+            "h": 94
+          }
+        },
+        "gate_closed": {
+          "content": {
+            "x": 678,
+            "y": 53,
+            "w": 198,
+            "h": 133
+          }
+        },
+        "gate_open": {
+          "content": {
+            "x": 12,
+            "y": 274,
+            "w": 198,
+            "h": 133
+          }
+        },
+        "glucose": {
+          "content": {
+            "x": 255,
+            "y": 271,
+            "w": 157,
+            "h": 141
+          }
+        },
+        "muscle": {
+          "content": {
+            "x": 459,
+            "y": 298,
+            "w": 191,
+            "h": 85
+          }
+        },
+        "scrap": {
+          "content": {
+            "x": 700,
+            "y": 265,
+            "w": 153,
+            "h": 149
+          }
+        }
+      }
+    },
+    "lunchPeople": {
+      "image": "assets/redraw/lunch-people.webp",
+      "frames": {
+        "cook_idle": {
+          "content": {
+            "x": 48,
+            "y": 2,
+            "w": 124,
+            "h": 217
+          }
+        },
+        "cook_reach": {
+          "content": {
+            "x": 269,
+            "y": 2,
+            "w": 144,
+            "h": 217
+          }
+        },
+        "cook_happy": {
+          "content": {
+            "x": 492,
+            "y": 2,
+            "w": 124,
+            "h": 217
+          }
+        },
+        "cook_prep": {
+          "content": {
+            "x": 713,
+            "y": 2,
+            "w": 125,
+            "h": 217
+          }
+        },
+        "student_mint": {
+          "content": {
+            "x": 42,
+            "y": 225,
+            "w": 124,
+            "h": 216
+          }
+        },
+        "student_peach": {
+          "content": {
+            "x": 264,
+            "y": 225,
+            "w": 133,
+            "h": 216
+          }
+        },
+        "student_blue": {
+          "content": {
+            "x": 486,
+            "y": 225,
+            "w": 129,
+            "h": 216
+          }
+        },
+        "student_step": {
+          "content": {
+            "x": 708,
+            "y": 225,
+            "w": 123,
+            "h": 216
+          }
+        }
+      }
     }
   },
   "overrides": {

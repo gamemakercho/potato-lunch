@@ -1,3 +1,5 @@
+import { chooseRoadLayout, ROAD_DIRECTIONS } from './roads.js';
+
 const W = 640;
 const H = 360;
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
@@ -31,7 +33,14 @@ function crane(api, data) {
   const homeY = 134;
   const crateX = 563;
   const crateY = 272;
-  const targetY = cropY - 11 * clawScale;
+  const grabOffset = 11 * clawScale;
+  const targetY = cropY - grabOffset;
+  const releaseY = crateY - 56;
+  const boxHeroY = crateY - 12;
+  const liftAt = 0.37;
+  const overBoxAt = 0.94;
+  const releaseAt = 1.25;
+  const landAt = 1.44;
   let x = data.railStartX;
   let y = homeY;
   let phase = 'ready';
@@ -59,21 +68,27 @@ function crane(api, data) {
     g.rect(crateX - 46, crateY + 15, 91, 10, '#7a5141');
     spriteAt(g, sheet, 'crate_open', crateX, crateY, 1.5);
 
+    let clawX = x;
     let clawY = y;
     let heroX = x;
     let heroY = cropY;
     let heroKey = 'hero_idle';
+    const carrying = ending !== null && ending < releaseAt;
     if (ending !== null) {
-      if (ending < 0.42) {
-        clawY = mix(targetY, homeY, smooth(ending / 0.42));
-        heroY = clawY + 11 * clawScale;
+      const progress = (from, to) => clamp((ending - from) / (to - from), 0, 1);
+      const carry = smooth(progress(liftAt, overBoxAt));
+      clawX = mix(x, crateX, carry);
+      if (ending < liftAt) clawY = mix(targetY, homeY, smooth(ending / liftAt));
+      else if (ending < overBoxAt) clawY = homeY;
+      else if (carrying) clawY = mix(homeY, releaseY, smooth(progress(overBoxAt, releaseAt)));
+      else clawY = mix(releaseY, homeY, smooth(progress(releaseAt, landAt + 0.18)));
+      heroX = clawX;
+      if (carrying) {
+        heroY = clawY + grabOffset;
       } else {
-        clawY = homeY;
-        const flight = clamp((ending - 0.42) / 0.76, 0, 1);
-        heroX = mix(x, crateX, flight);
-        heroY = mix(homeY + 11 * clawScale, crateY - 16, flight);
-        heroY -= 45 * 4 * flight * (1 - flight);
-        heroKey = flight < 1 ? 'hero_spin_' + Math.floor((ending - 0.42) / 0.095) % 4 : 'hero_smile';
+        const drop = progress(releaseAt, landAt);
+        heroY = mix(releaseY + grabOffset, boxHeroY, drop * drop);
+        if (ending >= landAt) heroKey = 'hero_smile';
       }
     }
     if (phase === 'ready') {
@@ -85,24 +100,40 @@ function crane(api, data) {
       const index = Math.min(2, Math.floor(age / 0.078));
       spriteAt(g, sheet, 'dirt_puff_' + index, missX + 15, cropY - 4, 1.15);
     }
-    const clawKey = phase === 'miss' || (success && ending < 0.42) ? 'claw_closed' : 'claw_open';
+    const clawKey = phase === 'miss' || carrying ? 'claw_closed' : 'claw_open';
     const cableEdge = g.frame(sheet, clawKey).points.cable.y;
     const cableBottom = clawY + (cableEdge - g.frame(sheet, clawKey).origin.y) * clawScale;
     g.ctx.save();
     g.ctx.beginPath();
-    g.ctx.rect(Math.round(x - 5), 47, 10, Math.max(0, Math.round(cableBottom - 47)));
+    g.ctx.rect(Math.round(clawX - 5), 47, 10, Math.max(0, Math.round(cableBottom - 47)));
     g.ctx.clip();
-    for (let yy = 47; yy < cableBottom; yy += 32) g.sprite(sheet, 'cable_tile', x - 16, yy);
+    for (let yy = 47; yy < cableBottom; yy += 32) g.sprite(sheet, 'cable_tile', clawX - 16, yy);
     g.ctx.restore();
-    spriteAt(g, sheet, 'carriage', x, 43, 1.4);
-    if (ending !== null && ending < 0.42) spriteAt(g, sheet, heroKey, heroX, heroY, 1.4);
-    spriteAt(g, sheet, clawKey, x, clawY, clawScale);
-    if (ending !== null && ending >= 0.42) spriteAt(g, sheet, heroKey, heroX, heroY, 1.4);
+    spriteAt(g, sheet, 'carriage', clawX, 43, 1.4);
+    if (ending !== null) {
+      spriteAt(g, sheet, heroKey, heroX, heroY, 1.4);
+      g.ctx.save();
+      g.ctx.beginPath();
+      g.ctx.rect(crateX - 49, crateY + 2, 98, 23);
+      g.ctx.clip();
+      spriteAt(g, sheet, 'crate_open', crateX, crateY, 1.5);
+      g.ctx.restore();
+      if (ending >= landAt && !api.reducedMotion) {
+        const phase = clamp((ending - landAt) / 0.27, 0, 1);
+        for (const side of [-1, 1]) {
+          const sparkX = crateX + side * (19 + 14 * phase);
+          const sparkY = crateY - 30 - 15 * phase;
+          g.rect(sparkX - 4, sparkY, 10, 3, p.lemon);
+          g.rect(sparkX, sparkY - 4, 3, 10, p.lemon);
+        }
+      }
+    }
+    spriteAt(g, sheet, clawKey, clawX, clawY, clawScale);
   }
 
   return {
     draw,
-    finishSeconds: 1.43,
+    finishSeconds: 1.73,
     outcome: draw,
     press() {
       if (phase === 'ready') held = true;
@@ -126,7 +157,7 @@ function crane(api, data) {
           Math.abs(crop - x) < Math.abs(all[best] - x) ? index : best, 0);
         if (nearest === data.heroIndex && Math.abs(x - data.cropXs[nearest]) <= data.grabTolerance) {
           success = true;
-          api.status('주인공 감자를 건졌어요!');
+          api.status('감자를 상자에 담아요!');
           api.finish();
           return;
         }
@@ -152,8 +183,8 @@ function installBoardStyles() {
   style.id = 'early-board-styles';
   style.textContent = `
     .early-road-board,.early-sort-board{position:absolute;display:grid;pointer-events:auto;touch-action:none}
-    .early-road-board{width:clamp(224px,65%,405px);left:50%;top:50%;
-      transform:translate(-50%,-50%);aspect-ratio:5/4;grid-template-columns:repeat(5,1fr);
+    .early-road-board{height:89%;max-width:71%;left:50%;top:50%;
+      transform:translate(-50%,-50%);aspect-ratio:1;grid-template-columns:repeat(4,1fr);
       grid-template-rows:repeat(4,1fr)}
     .board-overlay .early-road-label{position:absolute;transform:translateX(-50%);
       display:block;pointer-events:none;border:1px solid #5c4252;border-radius:2px;
@@ -201,37 +232,32 @@ function drawMap(g) {
 
 function roads(api, data) {
   const sheet = data.art;
-  const turns = data.initialTurns.map(row => row.slice());
-  const directions = [
-    { side: 'N', opposite: 'S', dr: -1, dc: 0 },
-    { side: 'E', opposite: 'W', dr: 0, dc: 1 },
-    { side: 'S', opposite: 'N', dr: 1, dc: 0 },
-    { side: 'W', opposite: 'E', dr: 0, dc: -1 }
-  ];
-  const shapeNames = { I: 'straight', C: 'corner', T: 'tee' };
-  const description = { I: '직선', C: '굽은 길', T: '세 갈래 길' };
+  const { start, goal, types, turns } = chooseRoadLayout(data);
+  const directions = ROAD_DIRECTIONS;
+  const shapeNames = { I: 'straight', C: 'corner' };
+  const description = { I: '직선', C: '굽은 길' };
   const keyAt = (r, c) => r * data.cols + c;
-  const startKey = keyAt(data.start.row, data.start.col);
-  const goalKey = keyAt(data.goal.row, data.goal.col);
+  const startKey = keyAt(start.row, start.col);
+  const goalKey = keyAt(goal.row, goal.col);
   const buttons = [];
   let overlay;
   let board;
   let labels;
-  let layout = { x: 142, y: 16, width: 356, height: 328 };
+  let layout = { x: 160, y: 20, width: 320, height: 320 };
   let pulse = null;
   let done = false;
   api.status('농장에서 미향중까지 길을 이어요.');
 
   function mask(row, col) {
     const rotation = turns[row][col];
-    const base = data.baseMasks[data.types[row][col]];
+    const base = data.baseMasks[types[row][col]];
     return ((base << rotation) | (base >>> (4 - rotation))) & 15;
   }
 
   function mapConnections() {
     const parents = new Map();
     const links = new Map();
-    if (!(mask(data.start.row, data.start.col) & data.bits[data.start.side])) return { parents, links };
+    if (!(mask(start.row, start.col) & data.bits[start.side])) return { parents, links };
     const queue = [startKey];
     parents.set(startKey, null);
     for (let index = 0; index < queue.length; index++) {
@@ -244,8 +270,8 @@ function roads(api, data) {
         const nextCol = col + dir.dc;
         if (!(mask(row, col) & data.bits[dir.side])) continue;
         if (nextRow < 0 || nextRow >= data.rows || nextCol < 0 || nextCol >= data.cols) {
-          if ((key === startKey && dir.side === data.start.side) ||
-              (key === goalKey && dir.side === data.goal.side)) sides.push(dir);
+          if ((key === startKey && dir.side === start.side) ||
+              (key === goalKey && dir.side === goal.side)) sides.push(dir);
           continue;
         }
         if (!(mask(nextRow, nextCol) & data.bits[dir.opposite])) continue;
@@ -263,18 +289,18 @@ function roads(api, data) {
   let path = [];
 
   function label(row, col) {
-    return (row + 1) + '행 ' + (col + 1) + '열, ' + description[data.types[row][col]] +
-      ', 방향 ' + (turns[row][col] + 1) + ' / 4';
+    return (row + 1) + '행 ' + (col + 1) + '열, ' + description[types[row][col]] +
+      ', 방향 ' + (turns[row][col] + 1) + (types[row][col] === 'I' ? ' / 2' : ' / 4');
   }
 
   function rotate(row, col) {
     if (done) return;
     const before = turns[row][col];
-    turns[row][col] = (before + 1) % 4;
+    turns[row][col] = (before + 1) % (types[row][col] === 'I' ? 2 : 4);
     pulse = { row, col, before, age: 0 };
     buttons[keyAt(row, col)].setAttribute('aria-label', label(row, col));
     ({ parents, links } = mapConnections());
-    if (!parents.has(goalKey) || !(mask(data.goal.row, data.goal.col) & data.bits[data.goal.side])) return;
+    if (!parents.has(goalKey) || !(mask(goal.row, goal.col) & data.bits[goal.side])) return;
     for (let key = goalKey; key !== null; key = parents.get(key)) path.unshift(key);
     done = true;
     api.status('길이 이어졌어요. 미향중으로 출발!');
@@ -316,7 +342,7 @@ function roads(api, data) {
     for (let row = 0; row < data.rows; row++) {
       for (let col = 0; col < data.cols; col++) {
         const [x, y] = center(keyAt(row, col));
-        const base = 'road_' + shapeNames[data.types[row][col]] + '_';
+        const base = 'road_' + shapeNames[types[row][col]] + '_';
         const selected = pulse && pulse.row === row && pulse.col === col && pulse.age < 0.24;
         const rotationAge = selected && !api.reducedMotion ? pulse.age : 1;
         const left = x - tileW / 2;
@@ -339,13 +365,15 @@ function roads(api, data) {
         g.rect(left, top, 2, tileH, '#344536');
         const connected = links.get(keyAt(row, col));
         if (connected) {
-          const dotScale = Math.min(tileW, tileH) / 44;
-          spriteAt(g, sheet, 'route_dot', x, y, dotScale);
+          const thickness = Math.max(4, Math.min(tileW, tileH) * 0.09);
+          const glow = done ? '#fff29f' : '#ffdb75';
           for (const dir of connected) {
-            for (const step of [0.21, 0.42]) {
-              spriteAt(g, sheet, 'route_dot', x + dir.dc * tileW * step, y + dir.dr * tileH * step, dotScale);
-            }
+            const toX = x + dir.dc * tileW / 2;
+            const toY = y + dir.dr * tileH / 2;
+            g.rect(Math.min(x, toX) - thickness / 2, Math.min(y, toY) - thickness / 2,
+              Math.abs(toX - x) + thickness, Math.abs(toY - y) + thickness, glow);
           }
+          g.rect(x - thickness / 2, y - thickness / 2, thickness, thickness, glow);
         }
         if (selected && outcome === null) {
           g.sprite(sheet, 'tile_selected', left, top, tileScale);
@@ -382,7 +410,7 @@ function roads(api, data) {
       labels.farm.textContent = '농장';
       labels.school.textContent = '미향중';
       board.setAttribute('role', 'group');
-      board.setAttribute('aria-label', '배달길 5열 4행');
+      board.setAttribute('aria-label', `배달길 4열 4행, 농장 ${start.row + 1}행, 미향중 ${goal.row + 1}행`);
       for (let row = 0; row < data.rows; row++) {
         for (let col = 0; col < data.cols; col++) {
           const button = element('button', 'early-road-tile', board);
@@ -414,7 +442,12 @@ function truck(api, data) {
   let braking = 0;
   let age = 0;
   let complete = false;
-  api.status('미향중 하역장까지 도로를 따라가요.');
+  let centeredTime = 0;
+  let boosting = false;
+  let cornerIndex = 1;
+  let cornerEffect = 0;
+  const driveHint = '도로 가운데를 달리면 속도가 붙어요.';
+  api.status(driveHint);
   api.action?.('누르면 오른쪽으로', '떼면 왼쪽으로 움직여요 · 스페이스바');
 
   function centerAt(d) {
@@ -483,15 +516,24 @@ function truck(api, data) {
     const truckX = W / 2 + (position - cameraX) * project(carY).scale;
     const stance = braking ? 'brake' : Math.abs(lateral) < 0.055 ? 'neutral' : lateral > 0 ? 'right' : 'left';
     g.rect(truckX - 35, carY + 31, 70, 5, '#494355');
-    if (braking || Math.abs(lateral) > 0.2) {
+    if (braking || boosting || Math.abs(lateral) > 0.2) {
       spriteAt(g, sheet, 'tire_skid', truckX - Math.sign(lateral) * 14, carY + 36, 1.3);
       const dust = Math.floor(age * 9) % 3;
       spriteAt(g, sheet, 'tire_dust_' + dust, truckX + (held ? -42 : 40), carY + 29, 1.11);
     }
     spriteAt(g, sheet, 'truck_' + stance, truckX, carY, 1.95);
     const cargoShift = stance === 'left' ? 9 : stance === 'right' ? -7 : 0;
-    spriteAt(g, '01-crane', braking ? 'hero_blink' : 'hero_idle',
-      truckX + cargoShift, carY - 21 + Math.sin(age * 13) * 1.5, 1.02);
+    spriteAt(g, '01-crane', braking ? 'hero_blink' : cornerEffect > 0 ? 'hero_smile' : 'hero_idle',
+      truckX + cargoShift, carY - 23 + Math.sin(age * 13) * 1.5, 1.24);
+    if ((boosting || cornerEffect > 0) && !api.reducedMotion) {
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 4; i++) {
+          const length = 8 + ((Math.floor(age * 130) + i * 5) % 23);
+          g.rect(truckX + side * (66 + i * 17), 251 + i * 18, length, 3,
+            cornerEffect > 0 ? '#fff2a8' : '#faf3db');
+        }
+      }
+    }
   }
 
   return {
@@ -519,20 +561,42 @@ function truck(api, data) {
     update(dt) {
       if (complete) return;
       age += dt;
-      distance = Math.min(course, distance + dt * data.normalSpeed * (braking ? brakingSpeed : 1));
+      const pace = braking ? brakingSpeed : boosting ? 1.24 : 1;
+      distance = Math.min(course, distance + dt * data.normalSpeed * pace);
+      if (cornerEffect > 0) {
+        cornerEffect = Math.max(0, cornerEffect - dt);
+        if (!cornerEffect) api.status(boosting ? '좋아요! 트럭에 속도가 붙어요.' : driveHint);
+      }
       const center = centerAt(distance);
       if (braking) {
         lateral *= Math.exp(-9 * dt);
         position = mix(position, center, 1 - Math.exp(-7 * dt));
         braking = Math.max(0, braking - dt);
-        if (!braking) api.status('미향중 하역장까지 도로를 따라가요.');
+        if (!braking) api.status(driveHint);
       } else {
         lateral = mix(lateral, normalLateralSpeed * (held ? 1 : -1), 1 - Math.exp(-7 * dt));
         position += lateral * dt;
-        if (Math.abs(position - center) > roadHalf) {
+        const offset = Math.abs(position - center);
+        centeredTime = offset < roadHalf * 0.48 ? centeredTime + dt : 0;
+        const nextBoost = centeredTime > 0.44;
+        if (nextBoost !== boosting) {
+          boosting = nextBoost;
+          if (!cornerEffect) api.status(boosting ? '좋아요! 트럭에 속도가 붙어요.' : driveHint);
+        }
+        if (offset > roadHalf) {
+          centeredTime = 0;
+          boosting = false;
+          cornerEffect = 0;
           position = center + Math.sign(position - center) * roadHalf;
           braking = data.recoverySeconds;
           api.status('길 가장자리예요. 트럭을 도로 안으로 돌려요.');
+        }
+      }
+      if (cornerIndex < curves.length - 1 && distance >= curves[cornerIndex][0]) {
+        cornerIndex++;
+        if (boosting) {
+          cornerEffect = 0.75;
+          api.status('코너 통과! 감자가 상자 안에서 씩 웃어요.');
         }
       }
       api.setMeter(distance / course);
