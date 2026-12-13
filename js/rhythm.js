@@ -27,7 +27,7 @@ let sharedVoiceKeys;
 export const CHART = [
   [0, 1], [2, 1], [4, 0], [6, 2], [8, 1], [10, 0], [12, 1],
   [14, 2], [16, 1], [18, 2], [20, 0],
-  [24, 0], [27, 1], [30, 2], // 포 → 도 → 당
+  [26, 0], [28, 1], [30, 2], // 포 → 도 → 당
 ].map(([beat, lane]) => ({ time: INTRO + beat * BEAT, lane }));
 
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
