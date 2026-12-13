@@ -1,6 +1,6 @@
 {
   "title": "감자, 급식 갑니다!",
-  "courseId": "mihyang-03",
+  "courseId": "mihyang-04",
   "commonOrder": ["crane", "roads", "truck", "sort", "serve", "trayJump"],
   "routes": ["body", "waste"],
   "stages": {
@@ -65,11 +65,9 @@
       "art": "06-tray-jump",
       "baseSpeed": 55,
       "firstX": 88,
-      "surfaceY": [266, 246, 222, 247, 253, 222, 243, 219],
-      "gaps": [110, 150, 119, 156, 142, 125, 153],
+      "surfaceY": [260, 243, 226, 244, 249, 226, 241, 196],
+      "gaps": [110, 143, 119, 149, 140, 125, 140],
       "gapSwing": [7, 9, 8, 9, 8, 7, 10],
-      "halfSurfaceWidth": 39,
-      "kanuHalfSurfaceWidth": 31,
       "forwardSpeed": 280,
       "gravity": 1250,
       "verticalSpeed": [260, 475],

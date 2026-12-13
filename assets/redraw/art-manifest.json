@@ -608,63 +608,151 @@
       }
     },
     "jumpWalkers": {
-      "image": "assets/redraw/jump-walkers.webp",
+      "image": "assets/redraw/jump-tray-lineup.webp",
       "frames": {
-        "kanu_0": {
+        "student_mint": {
           "content": {
-            "x": 5,
-            "y": 3,
-            "w": 165,
-            "h": 170
-          }
+            "x": 73,
+            "y": 9,
+            "w": 109,
+            "h": 200
+          },
+          "tray": {
+            "left": 47,
+            "right": 105,
+            "y": 94
+          },
+          "feet": {
+            "x": 49,
+            "y": 197
+          },
+          "bodyHeight": 195
         },
-        "kanu_1": {
+        "student_peach": {
           "content": {
-            "x": 181,
-            "y": 3,
-            "w": 165,
-            "h": 170
-          }
+            "x": 266,
+            "y": 17,
+            "w": 130,
+            "h": 192
+          },
+          "tray": {
+            "left": 68,
+            "right": 125,
+            "y": 86
+          },
+          "feet": {
+            "x": 73,
+            "y": 189
+          },
+          "bodyHeight": 187
         },
-        "kanu_2": {
+        "student_blue": {
           "content": {
-            "x": 357,
-            "y": 3,
-            "w": 165,
-            "h": 170
-          }
+            "x": 496,
+            "y": 9,
+            "w": 114,
+            "h": 201
+          },
+          "tray": {
+            "left": 50,
+            "right": 108,
+            "y": 94
+          },
+          "feet": {
+            "x": 53,
+            "y": 198
+          },
+          "bodyHeight": 196
         },
         "student_gold": {
           "content": {
-            "x": 572,
-            "y": 3,
-            "w": 89,
-            "h": 170
-          }
+            "x": 710,
+            "y": 9,
+            "w": 112,
+            "h": 200
+          },
+          "tray": {
+            "left": 47,
+            "right": 107,
+            "y": 94
+          },
+          "feet": {
+            "x": 59,
+            "y": 197
+          },
+          "bodyHeight": 195
         },
         "student_coral": {
           "content": {
-            "x": 746,
-            "y": 3,
-            "w": 92,
-            "h": 170
-          }
+            "x": 67,
+            "y": 232,
+            "w": 115,
+            "h": 200
+          },
+          "tray": {
+            "left": 51,
+            "right": 111,
+            "y": 92
+          },
+          "feet": {
+            "x": 51,
+            "y": 197
+          },
+          "bodyHeight": 195
         },
         "student_teal": {
           "content": {
-            "x": 912,
-            "y": 3,
-            "w": 111,
-            "h": 170
-          }
+            "x": 266,
+            "y": 236,
+            "w": 136,
+            "h": 196
+          },
+          "tray": {
+            "left": 74,
+            "right": 131,
+            "y": 88
+          },
+          "feet": {
+            "x": 69,
+            "y": 193
+          },
+          "bodyHeight": 191
         },
         "student_lavender": {
           "content": {
-            "x": 1098,
-            "y": 3,
-            "w": 92,
-            "h": 170
-          }
+            "x": 491,
+            "y": 232,
+            "w": 118,
+            "h": 200
+          },
+          "tray": {
+            "left": 55,
+            "right": 113,
+            "y": 92
+          },
+          "feet": {
+            "x": 61,
+            "y": 197
+          },
+          "bodyHeight": 195
+        },
+        "kanu": {
+          "content": {
+            "x": 710,
+            "y": 241,
+            "w": 116,
+            "h": 191
+          },
+          "tray": {
+            "left": 7,
+            "right": 110,
+            "y": 37
+          },
+          "feet": {
+            "x": 55,
+            "y": 188
+          },
+          "bodyHeight": 139
         }
       }
     }

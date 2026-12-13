@@ -1,6 +1,6 @@
-import { drawCard, drawTitle, graphics, icon, loadGame } from "./art.js?v=3";
+import { drawCard, drawTitle, graphics, icon, loadGame } from "./art.js?v=4";
 import { createEarly } from "./early.js?v=3";
-import { createMiddle, drawChoice, middleStory } from "./middle.js?v=3";
+import { createMiddle, drawChoice, middleStory, prepareTrayLineup } from "./middle.js?v=4";
 import { createEndings, endingStory } from "./endings.js?v=3";
 
 const byId = (id) => document.getElementById(id);
@@ -32,6 +32,7 @@ loadGame().then(run).catch((error) => {
 function run(assets) {
   const { levels, education } = assets;
   const g = graphics(ui.canvas, assets);
+  const trayLineup = prepareTrayLineup(assets.redraw.atlases.jumpWalkers.frames);
   const lastIndex = levels.commonOrder.length;
   const scores = new Map();
   const progressMarks = [];
@@ -221,7 +222,7 @@ function run(assets) {
     };
     if (stage.index === lastIndex) stage.scene = createEndings(api, id, data);
     else if (stage.index < 4) stage.scene = createEarly(api, id, data);
-    else stage.scene = createMiddle(api, id, data);
+    else stage.scene = createMiddle(api, id, data, trayLineup);
     show({ name: "playing", phase: "ready", elapsed: 0 });
     stage.scene.mount?.(ui.overlay);
     stage.scene.resize?.();
@@ -261,7 +262,7 @@ function run(assets) {
     }
     showCard(stage.id, next, () => {
       const story = stage.id === "sort" ? "cook" : stage.id === "serve" ? "imagine" : null;
-      if (story) playStory(middleStory(story), () => beginStage(next));
+      if (story) playStory(middleStory(story, trayLineup), () => beginStage(next));
       else beginStage(next);
     });
   }
@@ -540,7 +541,7 @@ function run(assets) {
         frameState.story.draw(g, frameState.elapsed);
         break;
       case "choice":
-        drawChoice(g, motionQuery.matches ? 0 : frameState.elapsed);
+        drawChoice(g, trayLineup, motionQuery.matches ? 0 : frameState.elapsed);
         break;
       case "paused":
         draw(suspended);
