@@ -135,125 +135,6 @@ function drawCook(g, time, reduced) {
   }
 }
 
-const DROP_X = 356;
-const TARGET_Y = 248;
-const SERVE_SCALE = 2.65;
-
-function servingStudent(g, targetX, walkTime, filled = false) {
-  const {palette: p} = g;
-  const walk = Math.floor(walkTime * 7) % 2;
-  const person = filled ? 'student_step' : walk ? 'student_mint' : 'student_step';
-  const trayWidth = 76 * SERVE_SCALE;
-  const trayHeight = trayWidth * 0.59;
-  const trayLeft = targetX - trayWidth * 0.75;
-  const handX = trayLeft + trayWidth - 6;
-  const bob = walk ? 2 : 0;
-  g.prop('lunchPeople', person, handX - 3, TARGET_Y - 91 + bob, 85, 150);
-  g.prop('lunchProps', filled ? 'tray_food' : 'tray_empty',
-    trayLeft, TARGET_Y - trayHeight * 0.67 + bob, trayWidth, trayHeight);
-  g.rect(handX, TARGET_Y + 7 + bob, 10, 5, p.skin);
-}
-
-function drawServe(g, state) {
-  const {palette: p} = g;
-  const storyTime = state.doneTime ?? 0;
-  kitchen(g);
-  pot(g, 38, 224, 62);
-  steam(g, 67, 171, state.time + storyTime, state.reduced);
-  const ladleScale = 3.5;
-  const ladleY = storyTime > 0 ? 165 + Math.max(0, 1 - storyTime * 5) * 19 : state.held ? 183 : 169;
-
-  const ladleName = state.filled ? 'ladle_empty' : 'ladle_loaded';
-  const ladle = g.frame(SERVE, ladleName);
-  const handX = DROP_X + (ladle.points.grip.x - ladle.points.drop.x) * ladleScale;
-  const handY = ladleY + (ladle.points.grip.y - ladle.points.drop.y) * ladleScale;
-  g.ctx.save();
-  g.ctx.beginPath();
-  g.ctx.rect(0, 0, ROOM_WIDTH, 231);
-  g.ctx.clip();
-  if (storyTime > 0.23) {
-    g.prop('lunchPeople', 'cook_happy', handX - 97, 61, 99, 176);
-  } else {
-    g.prop('lunchPeople', 'cook_reach', handX - 111, handY - 98, 113, 175);
-  }
-  g.ctx.restore();
-  if (storyTime <= 0.23) anchored(g, SERVE, ladleName, DROP_X, ladleY, ladleScale, 'drop');
-
-  const targetX = state.x + Math.max(0, storyTime - 0.24) * 198;
-  servingStudent(g, targetX, state.time + storyTime, state.filled);
-
-  if (state.filled) {
-    if (storyTime < 0.22) {
-      anchored(g, SERVE, `serving_puff_${Math.min(2, Math.floor(storyTime / 0.07))}`, targetX, TARGET_Y - 22, 2);
-    }
-    return;
-  }
-
-  const beam = state.ready ? p.lemon : p.white;
-  for (let y = ladleY + 11; y < TARGET_Y - 5; y += 10) {
-    g.rect(DROP_X - 1, y, 3, 5, beam);
-  }
-  anchored(g, SERVE, 'scoop_shadow', DROP_X, TARGET_Y, 1.7);
-  if (state.ready) {
-    anchored(g, SERVE, 'serving_target', targetX, TARGET_Y, 2.7);
-    g.rect(targetX - 26, TARGET_Y - 34, 52, 3, p.lemon);
-    g.rect(targetX - 26, TARGET_Y + 33, 52, 3, p.lemon);
-    anchored(g, SERVE, 'drop_indicator', DROP_X, TARGET_Y - 18, 1.15);
-  }
-}
-
-function createServe(api, data) {
-  const [startX, endX] = data.targetXs;
-  let time = 0;
-  let x = startX;
-  let held = false;
-  let finished = false;
-  let ready = false;
-
-  const sceneState = () => ({x, time, held, filled: finished, ready, reduced: api.reducedMotion});
-  api.action('배식 준비', '누른 채로 기다렸다가 놓기');
-  api.status('오른쪽으로 지나가는 식판의 빈칸을 노려요.');
-
-  return {
-    finishSeconds: 0.68,
-    draw(g) {
-      drawServe(g, sceneState());
-    },
-    outcome(g, doneTime) {
-      drawServe(g, {...sceneState(), doneTime});
-    },
-    update(dt) {
-      if (finished) return;
-      time += dt;
-      x = lerp(startX, endX, (time % data.passSeconds) / data.passSeconds);
-      const aligned = Math.abs(DROP_X - x) <= data.targetTolerance;
-      if (aligned !== ready) {
-        ready = aligned;
-        api.status(ready ? '지금 손을 떼면 빈칸에 담겨요!' : '주걱 그림자가 빈칸에 닿을 때 떼세요.');
-      }
-      api.setMeter(1 - Math.min(1, Math.abs(DROP_X - x) / 138));
-    },
-    press() {
-      held = !finished;
-    },
-    release() {
-      if (!held || finished) return;
-      held = false;
-      if (Math.abs(DROP_X - x) > data.targetTolerance) {
-        api.status('빗나갔어요. 식판이 다시 지나오면 맞춰 보세요.');
-        return;
-      }
-      finished = true;
-      api.setMeter(1);
-      api.status('반찬 한 사람분을 담았어요!');
-      api.finish();
-    },
-    cancel() {
-      held = false;
-    }
-  };
-}
-
 function cafeteria(g, cameraX = 0) {
   g.repeatBackground(JUMP, cameraX * 0.35);
 }
@@ -375,7 +256,7 @@ function drawTrayJump(g, data, lineup, state) {
   }
 }
 
-function createTrayJump(api, data, lineup) {
+export function createTrayJump(api, data, lineup) {
   const goal = lineup.length - 1;
   let fixedCenters = null;
 
@@ -545,10 +426,6 @@ function createTrayJump(api, data, lineup) {
       api.setMeter(0);
     }
   };
-}
-
-export function createMiddle(api, id, data, lineup) {
-  return id === 'serve' ? createServe(api, data) : createTrayJump(api, data, lineup);
 }
 
 function drawImagine(g, time, lineup) {

@@ -19,10 +19,10 @@ async function readImage(url) {
 
 export async function loadGame() {
   const [levels, education, catalog, redraw] = await Promise.all([
-    readJson(new URL("content/levels.json?v=7", project)),
+    readJson(new URL("content/levels.json?v=11", project)),
     readJson(new URL("content/education.json?v=6", project)),
     readJson(new URL("catalog.json", atlasRoot)),
-    readJson(new URL("assets/redraw/art-manifest.json?v=7", project)),
+    readJson(new URL("assets/redraw/art-manifest.json?v=11", project)),
   ]);
   const imagesByPath = async (entries, refresh = false) => Object.fromEntries(await Promise.all(
     Object.entries(entries).map(async ([id, { image }]) => {

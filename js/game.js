@@ -1,6 +1,7 @@
-import { drawCard, drawTitle, graphics, icon, loadGame } from "./art.js?v=7";
+import { drawCard, drawTitle, graphics, icon, loadGame } from "./art.js?v=11";
 import { createEarly } from "./early.js?v=3";
-import { createMiddle, drawChoice, middleStory, prepareTrayLineup } from "./middle.js?v=6";
+import { createTrayJump, drawChoice, middleStory, prepareTrayLineup } from "./middle.js?v=11";
+import { createServe } from "./serve.js?v=11";
 import { createEndings, endingStory } from "./endings.js?v=10";
 
 const byId = (id) => document.getElementById(id);
@@ -8,7 +9,7 @@ const ui = {
   app: byId("app"), hud: byId("hud"), clock: byId("clock"), pause: byId("pause"),
   progress: byId("progress"), heading: byId("stage-heading"), panel: byId("panel"),
   canvas: byId("game-canvas"), overlay: byId("board-overlay"), message: byId("visual-message"),
-  rhythmKeys: byId("rhythm-keys"),
+  rhythmKeys: byId("rhythm-keys"), serveTiming: byId("serve-timing"),
   status: byId("status"), action: byId("action"), hint: byId("action-hint"),
   meter: byId("action-meter"), start: byId("start"),
 };
@@ -114,10 +115,14 @@ function run(assets) {
 
   function show(next, focusTarget) {
     state = next;
-    const showStage = next.name === "playing" || next.name === "paused" && Boolean(current) ||
-      next.name === "cutscene" && next.story.keepBoard;
-    ui.app.dataset.state = next.name;
     const visual = next.name === "paused" ? suspended : next;
+    const serveVisual = current?.id === "serve" &&
+      (visual.name === "playing" || Boolean(visual.story?.serveVisual));
+    const showStage = next.name === "playing" || next.name === "paused" && Boolean(current) ||
+      next.name === "cutscene" && (next.story.keepBoard || serveVisual);
+    ui.app.dataset.state = next.name;
+    ui.app.dataset.serveVisual = String(serveVisual);
+    ui.serveTiming.hidden = !serveVisual;
     ui.app.dataset.bodyVisual = String(current?.id === "body" &&
       (visual.name === "playing" || Boolean(visual.story?.bodyVisual)));
     ui.app.dataset.boardVisual = String(
@@ -213,6 +218,11 @@ function run(assets) {
       },
       rhythmFeedback: showRhythmFeedback,
       rhythmResult(stats) { stage.rhythmStats = stats; },
+      serveGauge(position, window, feedback) {
+        ui.serveTiming.style.setProperty("--serve-position", `${position * 100}%`);
+        ui.serveTiming.style.setProperty("--serve-window", `${window * 100}%`);
+        ui.serveTiming.dataset.feedback = feedback;
+      },
       action(label, hint) {
         byId("action-label").textContent = label;
         if (hint !== undefined) ui.hint.textContent = hint;
@@ -225,7 +235,8 @@ function run(assets) {
     };
     if (stage.index === lastIndex) stage.scene = createEndings(api, id, data);
     else if (stage.index < 4) stage.scene = createEarly(api, id, data);
-    else stage.scene = createMiddle(api, id, data, trayLineup);
+    else if (id === "serve") stage.scene = createServe(api, data);
+    else stage.scene = createTrayJump(api, data, trayLineup);
     show({ name: "playing", phase: "ready", elapsed: 0 });
     stage.scene.mount?.(ui.overlay);
     stage.scene.resize?.();
@@ -250,6 +261,7 @@ function run(assets) {
       caption: () => ui.status.textContent,
       keepBoard: boardStages.has(stage.id),
       bodyVisual: stage.id === "body",
+      serveVisual: stage.id === "serve",
     }, () => advance(stage));
   }
 

@@ -54,11 +54,14 @@
     },
     "serve": {
       "title": "식판에 착",
-      "art": "05-serve",
-      "targetXs": [212, 447],
-      "passSeconds": 2.25,
-      "targetTolerance": 28,
-      "instruction": "빈 반찬 칸에 주걱 그림자가 닿으면 떼기"
+      "art": "05-serve-timing",
+      "sweepSeconds": 1.36,
+      "rounds": [
+        {"food": "rice", "label": "밥", "window": 0.26},
+        {"food": "soup", "label": "국", "window": 0.19},
+        {"food": "potato", "label": "감자", "window": 0.12}
+      ],
+      "instruction": "화살표가 초록 칸에 오면 터치!"
     },
     "trayJump": {
       "title": "식판 점프",

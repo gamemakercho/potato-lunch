@@ -35,6 +35,12 @@
       "height": 540,
       "label": "급식실 배식대"
     },
+    "05-serve-timing": {
+      "image": "assets/redraw/backgrounds/serve-timing.webp",
+      "width": 600,
+      "height": 700,
+      "label": "학교 급식실 배식대와 나무 상판"
+    },
     "06-tray-jump": {
       "image": "assets/redraw/backgrounds/06-tray-jump.png",
       "width": 960,
@@ -61,6 +67,16 @@
     }
   },
   "atlases": {
+    "serveTiming": {
+      "image": "assets/redraw/serve-timing-sprites.webp",
+      "frames": {
+        "tray": { "content": { "x": 18, "y": 8, "w": 484, "h": 266 } },
+        "rice": { "content": { "x": 8, "y": 304, "w": 113, "h": 68 } },
+        "soup": { "content": { "x": 133, "y": 302, "w": 113, "h": 72 } },
+        "potato": { "content": { "x": 263, "y": 295, "w": 105, "h": 84 } },
+        "ladle": { "content": { "x": 388, "y": 283, "w": 122, "h": 118 } }
+      }
+    },
     "hero": {
       "image": "assets/redraw/hero.png",
       "cellSize": 128,

@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f8edcb">
   <meta name="description" content="미향중 급식실로 달려가는 감자 한 알의 모바일 아케이드 게임.">
   <title>감자, 급식 갑니다!</title>
-  <link rel="stylesheet" href="./style.css?v=7">
-  <script type="module" src="./js/game.js?v=10"></script>
+  <link rel="stylesheet" href="./style.css?v=11">
+  <script type="module" src="./js/game.js?v=11"></script>
 </head>
 <body>
   <main id="app" data-state="title">
@@ -32,6 +32,12 @@
         <div id="stage-visual" class="stage-visual">
           <canvas id="game-canvas" width="640" height="360" aria-hidden="true"></canvas>
           <div id="board-overlay" class="board-overlay" inert></div>
+          <div id="serve-timing" class="serve-timing" aria-hidden="true" hidden>
+            <div class="serve-track">
+              <span class="serve-zone"></span>
+              <span class="serve-cursor"></span>
+            </div>
+          </div>
           <div id="visual-message" class="visual-message" hidden></div>
         </div>
         <div id="rhythm-keys" class="rhythm-keys" role="group" aria-label="소화 리듬 건반" hidden>
